@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>IT Room Inventory</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f6; --ink:#14202e; --muted:#4c5d6e;
+    --line:#c9d4de; --navy:#173d5f; --navy-ink:#ffffff; --accent:#0f6a5c; --accent-soft:#dff2ec;
+    --warn:#8a4b00; --warn-soft:#fdeeda; --bad:#9c1f1f; --bad-soft:#fbe3e3;
+    --limbo:#5b3a8a; --limbo-soft:#ece4f8; --chip:#e6ecf2;
+    --shadow:0 10px 30px rgba(16,35,55,.16);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e141b; --surface:#18222d; --surface2:#1f2c3a; --ink:#eef3f8; --muted:#a9bccf;
+      --line:#33465a; --navy:#7db3e8; --navy-ink:#0d1826; --accent:#4cc2ab; --accent-soft:#123a33;
+      --warn:#f2b25c; --warn-soft:#3d2c10; --bad:#ff9a9a; --bad-soft:#421d1d;
+      --limbo:#c4a6f5; --limbo-soft:#2e2150; --chip:#243447;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:18px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input:not([type="checkbox"]),textarea{ min-height:3rem; }
+  .wrap{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+  h1{font-size:1.9rem}
+  h2{font-size:1.45rem}
+  h3{font-size:1.15rem}
+  .lede{font-size:1.12rem;color:var(--muted);max-width:62ch;margin:.45rem 0 0}
+  .source-line{margin-top:.6rem;font-size:1rem;color:var(--muted)}
+  .source-line strong{color:var(--ink)}
+
+  /* Tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 1.2rem}
+  .tab{
+    border:2px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:.65rem 1.15rem;cursor:pointer;font-weight:700;font-size:1.05rem;
+    min-height:3.1rem;
+  }
+  .tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+  .tab:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .tab .count{background:var(--bad);color:#fff;border-radius:999px;padding:.05rem .5rem;font-size:.9rem;margin-left:.35rem}
+  .tab[aria-selected="true"] .count{background:#fff;color:var(--bad)}
+
+  /* Dashboard cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.9rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.1rem}
+  .card .big{font-size:2.5rem;font-weight:800;line-height:1;font-family:Georgia,serif}
+  .card .label{font-size:1.02rem;color:var(--muted);margin-top:.3rem}
+  .card.alert{border-color:var(--bad);border-width:2px}
+  .card.alert .big{color:var(--bad)}
+  .card.warncard .big{color:var(--warn)}
+  section.panel{margin-top:1.6rem}
+  .bars{display:grid;gap:.55rem;margin-top:.7rem}
+  .bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 3.2rem;align-items:center;gap:.7rem;font-size:1.02rem}
+  .bar-track{background:var(--surface2);border-radius:8px;height:1.35rem;overflow:hidden}
+  .bar-fill{height:100%;background:var(--navy);border-radius:8px;min-width:2px}
+  .bar-fill.teal{background:var(--accent)} .bar-fill.amber{background:#d98a1f} .bar-fill.red{background:var(--bad)} .bar-fill.purple{background:var(--limbo)}
+  @media (prefers-color-scheme: dark){ .bar-fill{background:#7db3e8} .bar-fill.purple{background:#9a7bd8} }
+  .bar-num{font-weight:800;text-align:right}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr} .bar-row{grid-template-columns:minmax(105px,140px) 1fr 2.6rem} }
+
+  /* Toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin-bottom:1rem}
+  .toolbar input[type="search"]{flex:1 1 260px}
+  .toolbar select{flex:0 1 auto;max-width:100%}
+  input,select,textarea{
+    background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:10px;
+    padding:.6rem .8rem;font-size:1.05rem;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+  .btn{
+    border:2px solid var(--navy);background:var(--navy);color:var(--navy-ink);border-radius:10px;
+    padding:.6rem 1.1rem;font-weight:700;cursor:pointer;min-height:3rem;font-size:1.02rem;
+  }
+  .btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+  .btn.small{min-height:2.6rem;padding:.4rem .8rem}
+  .checkline{display:flex;align-items:center;gap:.55rem;font-size:1.05rem;font-weight:600;padding:.4rem .2rem;cursor:pointer;min-height:3rem}
+  .checkline input{width:1.5rem;height:1.5rem;min-height:1.5rem;accent-color:var(--navy)}
+  .result-count{font-size:1.05rem;color:var(--muted);margin:.2rem 0 .8rem}
+  .result-count strong{color:var(--ink)}
+
+  /* Device list */
+  .device-list{display:grid;gap:.6rem}
+  .device{
+    display:grid;grid-template-columns:1fr auto;gap:.4rem .9rem;text-align:left;width:100%;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:.9rem 1rem;cursor:pointer;color:var(--ink);
+  }
+  .device:hover{border-color:var(--navy)}
+  .device .tagline{font-size:1.3rem;font-weight:800}
+  .device .meta{color:var(--muted);font-size:1rem}
+  .device .serial{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.98rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:start;justify-content:flex-end}
+  .chip{background:var(--chip);border-radius:999px;padding:.22rem .65rem;font-size:.92rem;font-weight:700;white-space:nowrap}
+  .chip.limbo{background:var(--limbo-soft);color:var(--limbo)}
+  .chip.assigned{background:var(--accent-soft);color:var(--accent)}
+  .chip.flag{background:var(--bad-soft);color:var(--bad)}
+  .chip.cracked{background:var(--warn-soft);color:var(--warn)}
+  .chip.status{background:var(--surface2);color:var(--ink)}
+  @media (max-width:560px){ .device{grid-template-columns:1fr} .chips{justify-content:flex-start} }
+
+  /* Flagged list */
+  .flag-group{margin-top:1.4rem}
+  .flag-item{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:.85rem 1rem;margin-top:.55rem;cursor:pointer;width:100%;text-align:left;color:var(--ink)}
+  .flag-item.amber{border-left-color:#d98a1f}
+  .flag-item .t{font-weight:800;font-size:1.12rem}
+  .flag-item .d{color:var(--muted);margin-top:.2rem}
+  .flag-item .note{margin-top:.35rem;font-size:1rem}
+
+  /* About */
+  .prose{max-width:70ch;font-size:1.08rem}
+  .prose li{margin:.45rem 0}
+  .prose p{margin:.7rem 0}
+
+  /* Editor dialog */
+  dialog{
+    border:none;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 2rem);
+    background:var(--surface);color:var(--ink);box-shadow:var(--shadow);
+    max-height:calc(100vh - 3rem);overflow:auto;
+  }
+  dialog::backdrop{background:rgba(8,16,26,.55)}
+  .dialog-body{padding:1.2rem 1.2rem 1.4rem}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:1rem}
+  @media (max-width:560px){ .form-grid{grid-template-columns:1fr} }
+  .field{display:grid;gap:.3rem}
+  .field.full{grid-column:1/-1}
+  .field label{font-weight:700;font-size:1rem}
+  .field textarea{min-height:5.5rem;resize:vertical}
+  .dialog-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+  .dialog-actions .spacer{flex:1}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 1rem);
+    background:var(--navy);color:var(--navy-ink);padding:.8rem 1.2rem;border-radius:10px;
+    font-weight:700;box-shadow:var(--shadow);z-index:50;max-width:calc(100% - 2rem);text-align:center;
+  }
+  .hidden{display:none !important}
+  footer{margin-top:2.4rem;color:var(--muted);font-size:.98rem;border-top:1px solid var(--line);padding-top:.9rem}
+  .actions-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+
+  @media print{
+    body{background:#fff;color:#000}
+    .tabs,.toolbar,.actions-row,.no-print{display:none !important}
+    .tabpage{display:block !important}
+    .card,.device,.flag-item{border-color:#999;break-inside:avoid}
+    .wrap{max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>IT Room Inventory</h1>
+    <p class="lede">Every iPad and MacBook counted on the IT room shelves — what we have, where it stands in Mosyle, and what still needs a second look.</p>
+    <p class="source-line"><strong>Shelf count: December 10–11, 2026</strong> · Matched against Mosyle exports from December 9, 2026 · St. Anne&rsquo;s Catholic School</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Inventory views">
+    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" data-view="dashboard">Dashboard</button>
+    <button class="tab" role="tab" id="tab-devices" aria-selected="false" data-view="devices">Devices</button>
+    <button class="tab" role="tab" id="tab-flagged" aria-selected="false" data-view="flagged">Flagged <span class="count" id="flagTabCount">0</span></button>
+    <button class="tab" role="tab" id="tab-about" aria-selected="false" data-view="about">About &amp; next steps</button>
+  </nav>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="view-dashboard" class="tabpage" role="tabpanel" aria-labelledby="tab-dashboard">
+    <div class="grid" id="statCards"></div>
+
+    <div class="two-col">
+      <section class="panel" aria-labelledby="h-bytype">
+        <h2 id="h-bytype">By device type</h2>
+        <div class="bars" id="barsType"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-bystatus">
+        <h2 id="h-bystatus">By working status</h2>
+        <div class="bars" id="barsStatus"></div>
+      </section>
+    </div>
+
+    <div class="two-col">
+      <section class="panel" aria-labelledby="h-byassign">
+        <h2 id="h-byassign">Mosyle assignment</h2>
+        <div class="bars" id="barsAssign"></div>
+        <p class="source-line" id="assignNote"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-bymodel">
+        <h2 id="h-bymodel">By model</h2>
+        <div class="bars" id="barsModel"></div>
+      </section>
+    </div>
+
+    <div class="actions-row no-print">
+      <button class="btn" id="btnExportTop" type="button">Export CSV</button>
+      <span class="source-line" style="margin-top:0;align-self:center">For a paper report, print this page from your browser — the dashboard prints cleanly on its own.</span>
+    </div>
+  </section>
+
+  <!-- ============ DEVICES ============ -->
+  <section id="view-devices" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-devices">
+    <div class="toolbar">
+      <input type="search" id="searchBox" placeholder="Search tag, serial, name, or model…" aria-label="Search devices" autocomplete="off" />
+      <select id="filterType" aria-label="Filter by type">
+        <option value="">All types</option>
+        <option>iPad 64GB</option>
+        <option>iPad 128GB</option>
+        <option>MacBook</option>
+      </select>
+      <select id="filterStatus" aria-label="Filter by status">
+        <option value="">All statuses</option>
+      </select>
+      <label class="checkline"><input type="checkbox" id="filterFlagged" /> Flagged only</label>
+      <button class="btn" id="btnAdd" type="button">+ Add device</button>
+    </div>
+    <p class="result-count" id="resultCount"></p>
+    <div class="device-list" id="deviceList"></div>
+    <p id="noResults" class="hidden" style="font-size:1.1rem">No devices match that search. Try clearing a filter.</p>
+  </section>
+
+  <!-- ============ FLAGGED ============ -->
+  <section id="view-flagged" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-flagged">
+    <h2>Open items that need a second look</h2>
+    <p class="prose">These are the devices the shelf count could not fully settle against Mosyle. Each one names the exact check to run — usually reading the serial number printed on the device itself. Tap any item to open it and record the result.</p>
+    <div id="flagGroups"></div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="view-about" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-about">
+    <h2>About this starter app</h2>
+    <div class="prose">
+      <p>This is version 0.1 — a working starting point for the IT room inventory, built to be changed as the project settles. It already does the everyday jobs: view every counted device, search and filter the list, tap a device to correct or complete its record, add new devices, and see live counts and summaries on the dashboard.</p>
+      <p><strong>Where the data came from.</strong> Devices were counted shelf by shelf on December 10–11, 2026, reading each asset tag aloud. Those tags were then matched to the Mosyle exports of December 9, 2026: <strong>160 of the 179 tagged devices matched a Mosyle record by serial number</strong>. The rest are listed under Flagged with the reason — a tag Mosyle does not have, a tag Mosyle uses twice, or a device with no tag yet.</p>
+      <p><strong>Editing.</strong> Changes are saved on this device as you work, so the list can be corrected right at the shelf. Use <strong>Export CSV</strong> to download the current list — for a backup, for printing, or to hand the data to the next version of the system. <strong>Import CSV</strong> loads a list in the same format and replaces what is here, which is how this starter will connect to a shared spreadsheet later.</p>
+      <h3 style="margin-top:1.3rem">Planned next phases</h3>
+      <ul>
+        <li><strong>Three-way match</strong> — bring in Apple School Manager so shelf, Mosyle, and ASM records are checked against each other.</li>
+        <li><strong>Boxes</strong> — pack spare devices into numbered boxes, each with a printed contents list for inside and outside the box, and record which box every device is in.</li>
+        <li><strong>Movement log</strong> — nothing leaves or returns to the IT room without a record of who took it, when, and when it is due back.</li>
+        <li><strong>Shared spreadsheet backend</strong> — move the data into a Google Sheet so it is backed up, shared, and editable from any device, with this same interface on top.</li>
+      </ul>
+    </div>
+    <div class="actions-row">
+      <button class="btn secondary" id="btnExport2" type="button">Export CSV</button>
+      <label class="btn secondary" for="importFile" style="display:inline-flex;align-items:center;cursor:pointer">Import CSV</label>
+      <input type="file" id="importFile" accept=".csv,text/csv,text/plain" class="hidden" />
+      <button class="btn secondary" id="btnReset" type="button">Reset to shelf-count data</button>
+    </div>
+    <p class="source-line">Reset removes all edits made on this device and restores the original December 10–11 shelf count. Export first if you want to keep your changes.</p>
+  </section>
+
+  <footer>IT Room Inventory v0.1 (starter) · Data: shelf count Dec 10–11, 2026, matched to Mosyle exports Dec 9, 2026 · Mosyle remains the system of record for device management.</footer>
+</div>
+
+<!-- ============ EDITOR ============ -->
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form method="dialog" class="dialog-body" id="editorForm">
+    <h2 id="editorTitle">Device</h2>
+    <div class="form-grid">
+      <div class="field"><label for="f-fullTag">Asset tag (full)</label><input id="f-fullTag" autocomplete="off" placeholder="e.g. SAS00337" /></div>
+      <div class="field"><label for="f-serial">Serial number</label><input id="f-serial" autocomplete="off" /></div>
+      <div class="field"><label for="f-type">Type</label>
+        <select id="f-type"><option>iPad 64GB</option><option>iPad 128GB</option><option>MacBook</option></select></div>
+      <div class="field"><label for="f-model">Model</label><input id="f-model" autocomplete="off" /></div>
+      <div class="field"><label for="f-assignedUser">Assigned user</label><input id="f-assignedUser" autocomplete="off" /></div>
+      <div class="field"><label for="f-assignment">Mosyle assignment</label><input id="f-assignment" autocomplete="off" placeholder="e.g. Limbo, 1:1 - …, Shared - …" /></div>
+      <div class="field"><label for="f-status">Status</label>
+        <select id="f-status">
+          <option>On shelf</option><option>Spare</option><option>Boxed</option><option>Assigned</option>
+          <option>Broken</option><option>Missing</option><option>Limbo</option><option>Needs check</option>
+        </select></div>
+      <div class="field"><label for="f-condition">Condition</label>
+        <select id="f-condition"><option>Good</option><option>Cracked screen</option><option>Other issue</option></select></div>
+      <div class="field"><label for="f-location">Location (shelf / box / zone)</label><input id="f-location" autocomplete="off" /></div>
+      <div class="field"><label for="f-value">Estimated value ($)</label><input id="f-value" type="number" min="0" step="1" inputmode="numeric" /></div>
+      <div class="field"><label for="f-counted">Counted</label><input id="f-counted" autocomplete="off" placeholder="e.g. Dec 10" /></div>
+      <div class="field"><label for="f-flag">Flag</label><input id="f-flag" autocomplete="off" placeholder="Leave blank when settled" /></div>
+      <div class="field full"><label for="f-notes">Notes</label><textarea id="f-notes"></textarea></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" id="btnSave" type="button">Save</button>
+      <button class="btn secondary" id="btnCancel" type="button">Cancel</button>
+      <span class="spacer"></span>
+      <button class="btn danger hidden" id="btnDelete" type="button">Delete device</button>
+    </div>
+    <div class="dialog-actions hidden" id="deleteConfirm">
+      <span style="font-weight:700;align-self:center">Delete this device from the list?</span>
+      <button class="btn danger" id="btnDeleteYes" type="button">Yes, delete</button>
+      <button class="btn secondary" id="btnDeleteNo" type="button">Keep it</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<!-- ================================================================
+     SEED DATA — Dec 10–11, 2026 shelf count matched to Mosyle Dec 9.
+     One row per device, pipe-delimited:
+     tag|fullTag|serial|type|model|assignedUser|assignment|counted|flag
+     To reseed the app, replace the rows between SEED-START and
+     SEED-END and bump SEED_VERSION in the script below.
+     ================================================================ -->
+<script type="text/plain" id="seed-data">
+SEED-START
+337|SAS00337|F9GD7HSXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Sara Kate Pham|1:1 - Sara Kate Pham|Dec 10|
+342|SAS00342|F9GD7KYPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Bradford Thomas|1:1 - Ethan Bradford Thomas|Dec 10|
+457|SAS00457|F9GD7387MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+474|SAS00474|F9GD71AEMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adalynn Grace Meyer|1:1 - Adalynn Grace Meyer|Dec 10|
+616|Sas00616|FFLHH0FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Joshua Xavier Krasinski|1:1 - Joshua Xavier Krasinski|Dec 10|
+473|SAS00473|F9FD7Y0LMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Mary Kimberly Le|1:1 - Mary Kimberly Le|Dec 10|
+478|Sas00478|F9GD7B3ZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emmanuel Urrutia-Vazquez|1:1 - Emmanuel Urrutia-Vazquez|Dec 10|
+299|SAS00299|F9GD789HMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+462|Sas00462|F9GD7887MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+430|Sas00430|F9GD7L53MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Levi Steele Thomas|1:1 - Levi Steele Thomas|Dec 10|
+470|SAS00470|F9GD7AQXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+455|Sas00455|F9FD6019MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Tolani Zion Ola|1:1 - Tolani Zion Ola|Dec 10|
+527|Sas00527|DMPD8CTMMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Stopchick|1:1 - Emily Stopchick|Dec 10|
+312|||iPad 64GB||||Dec 10|NOT IN MOSYLE
+298|SAS00298|F9GD7LWYMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+524|SAS00524|DMPD8EG0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+619|SAS00619|GWWYMPQ36K|iPad 64GB|iPad (9th generation) (Wifi)|Mazzara Marie Novak|1:1 - Mazzara Marie Novak|Dec 10|
+429|SAS00429|F9GD7HT6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adelyn Hoai Anh Pham|1:1 - Adelyn Hoai Anh Pham|Dec 10|
+610|SAS00610|C6WXKHQMHQ|iPad 64GB|iPad (9th generation) (Wifi)|Claire K George|1:1 - Claire K George|Dec 10|
+333|Sas00333|F9GD78M6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Griffin Evans|1:1 - Griffin Evans|Dec 10|
+463|SAS00463|F9GD78ZQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+291|SAS00291|F9GD7HVUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Campus Ministry|Dec 10|
+290|SAS00290|F9GD7ARUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+292|SAS00292|F9GD7B2QMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 10|
+422|Sas00422|F9FD7U5BMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+423|Sas00423|F9GD7APSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+339|Sas00339|F9GD7LL9MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Matthew Thomas Raniszewski|1:1 - Matthew Thomas Raniszewski|Dec 10|
+340|SAS00340|F9FD3021MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+336|SAS00336|F9GD7LXZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+328|SAS00328|F9GD72TVMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+626|SAS00626|F2QRJJ74H7|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
+635|SAS00635|FC7C7HGX1P|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
+622|Sas00622|CLGJHQ9WYP|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
+627|SAS00627|LQY7JN616Q|iPad 64GB|iPad (9th generation) (Wifi)|Ben Dresbach|1:1 - Ben Dresbach|Dec 10|
+316|SAS00316|F9GD72JTMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+605|SAS00605|GQKYTWJ7WH|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
+633|SAS00633|HM436M6W35|iPad 64GB|iPad (9th generation) (Wifi)|Connor William Torres Kortum|1:1 - Connor William Torres Kortum|Dec 10|
+444|Sad00444|F9GD7LVWMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Claire Mckenzie Wieland|1:1 - Claire Mckenzie Wieland|Dec 10|
+306|SAS00306|F9GD7HBHMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+307|SAS00307|F9GD7LUUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Austin Nguyen|1:1 - Austin Nguyen|Dec 10|
+297|SAS00297|F9GD7309MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Digital Art iPad|Dec 10|
+326|||iPad 64GB||||Dec 10|AMBIGUOUS: Mosyle has SAS00326 serial GG7YL1KPJF8J (Sharon Ruble iPad, Limbo); SAS00326 serial F9GD77P5MF3M (Grace Cruz iPad, 1:1) - check serial on device
+467|Sas00467|F9GD71NUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Marguerite Oliny Kochilla|1:1 - Marguerite Oliny Kochilla|Dec 10|
+412|SAS00412|F9GD73H2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+475|||iPad 64GB||||Dec 10|NOT IN MOSYLE
+309|SAS00309|F9GD738CMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+305|Sas00305|F9GD7LV0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Elliott Williams Dever|1:1 - Elliott Williams Dever|Dec 10|
+302|SAS00302|F9GD72KNMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+320|||iPad 64GB||||Dec 11|AMBIGUOUS: Mosyle has Sas005320 serial GNFY0PWQNP (Zachary Key iPad, 1:1); Sas00320 serial F9GD7HRDMF3M (Limbo) - check serial on device
+325|Sas00325|F9GD7H15MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+343|SAS00343|F9FD7XM7MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+560|sas00560|FFLFC15FMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+240|Sas00240|GG7YL44JJF8J|iPad 64GB|iPad (6th generation)||Limbo|Dec 11|
+323|SAS00323|F9GD7LFQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+458|Sas00458|F9GD7H9JMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Anne Prodromides|1:1 - Emily Anne Prodromides|Dec 11|
+548|SAS00548|F9GCT9P2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Andrew Wayne Satterwhite|1:1 - Andrew Wayne Satterwhite|Dec 11|
+609|||iPad 64GB||||Dec 11|NOT IN MOSYLE
+451|SAS00451|F9GD7B3YMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Olivia Nora Wells|1:1 - Olivia Nora Wells|Dec 11|
+411|Sas00411|F9GD72FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+311|SAS00311|F9GD72T1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Jane Kochilla|1:1 - Victoria Jane Kochilla|Dec 11|
+301|SAS00301|F9GD72SPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+324|SAS00324|F9GD7KX6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+425|SAS00425|F9GD7LHDMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Savannah Jean Weaver|1:1 - Savannah Jean Weaver|Dec 11|
+582|SAS00582|FFLGW2P1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+293|SAS00293|F9GD72K5MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+602|SAS00602|K2N0XP0WGK|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 11|
+472|SAS00472|F9GD7AN0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+096|SAS00096|DMQPJW06FK10|iPad 64GB|iPad Air||Limbo|Dec 11|
+310|SAS00310|F9GD7ACSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+196|||iPad 64GB||||Dec 11|NOT IN MOSYLE
+092|||iPad 64GB||||Dec 11|NOT IN MOSYLE
+402|SAS00402|F9GD7LQSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+PENDING|||iPad 64GB|||||UNTAGGED PENDING
+549|SAS00549|F6MDJB22Q1GH|iPad 128GB|iPad (8th generation) (Wifi)||Limbo|Dec 10|
+534|Sas00534|F9FD51VQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Morello Hunter|1:1 - Ethan Morello Hunter|Dec 10|
+529|SAS00529|DMPD8TLRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+373|Sas00373|F9FD526CMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+519|Sas00519|F9FD520YMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+436|Sas00436|F9FD51K5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+364|Sas00364|F9FD52F8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+396|Sas396|F9FD52AEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+579|SAS00579|FFLG40ABMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Elizabeth Anne Pham|1:1 - Elizabeth Anne Pham|Dec 10|
+410|SAS00410|F9FD528PMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Rachael Kathryn Dresbach|1:1 - Rachael Kathryn Dresbach|Dec 10|
+503|SAS00503|F9FD522QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Alison Marie Barney|1:1 - Alison Marie Barney|Dec 10|
+383|||iPad 128GB||||Dec 10|NOT IN MOSYLE
+493|SAS00493|F9FD51N4MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Garrett Landon Rodriguez|1:1 - Garrett Landon Rodriguez|Dec 10|
+486|SAS00486|F9FD52EKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Kayla Mary Ross|1:1 - Kayla Mary Ross|Dec 10|
+495|SAS00495|F9FD51SYMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Landon Voss Thomas|1:1 - Landon Voss Thomas|Dec 10|
+355|Sas00355|F9FD52JKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Abigail Cardona|1:1 - Abigail Cardona|Dec 10|
+505|Sas00505|F9FD511SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Nicolas Galante Martin|1:1 - Nicolas Galante Martin|Dec 10|
+557|SAS00557|FFLFD0B8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Rose Algerio|1:1 - Emily Rose Algerio|Dec 10|
+488|||iPad 128GB||||Dec 10|NOT IN MOSYLE
+407|||iPad 128GB||||Dec 10|NOT IN MOSYLE
+506|SAS00506|F9FD52ESMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+500|SAS00500|F9FD51NPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+404|SAS00404|F9FD52F9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+437|SAS00437|F9FD529QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+561|Sas00561|FFLDT0JSMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Christopher Tran|1:1 - Christopher Tran|Dec 10|
+406|SAS00406|F9FD52GRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+435|Sas00435|F9FD52FTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+440|Sas00440|F9FD51YTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Luke Francis Thomas|1:1 - Luke Francis Thomas|Dec 10|
+395|SAS00395|F9FD50YLMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+517|Sas00517|F9FD521AMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Reagan Rose Novak|1:1 - Reagan Rose Novak|Dec 10|
+553|SAS00553|F6MDJB8RQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|Melody Perrini|1:1 - Melody Perrini|Dec 10|
+368|SAS00368|F9FD520DMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
+511|SAS00511|F9FD52DQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Julia Kathleen Zimmerman|1:1 - Julia Kathleen Zimmerman|Dec 10|
+533|Sas00533|DMPD8D61MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 11|
+547|Sas00547|F9FD52AHMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+379|SAS00379|F9FD51WUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+510|SAS00510|F9FD52E8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+371|SAS00371|F9FD51S8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+496|||iPad 128GB||||Dec 11|NOT IN MOSYLE
+518|SAS00518|F9FD51G8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+417|SAS00417|F9FD51ASMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+487|SAS00487|F9FD51B3MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Lukas Philip Lenertz|1:1 - Lukas Philip Lenertz|Dec 11|
+573|SAS00573|F9FG705YQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|James Edward Pinzker|1:1 - James Edward Pinzker|Dec 11|
+562|SAS00562|FFLDV034MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+485|48500485|F9FD51HTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen
+572|SAS00572|F9FG70EAQ1GH|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+513|SAS00513|F9FD51AUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Samantha Lynn Rhode|1:1 - Samantha Lynn Rhode|Dec 11|
+501|Sas00501|F9FD50SEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+611|Sas00611|FFLHL070MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Luna Keppel|1:1 - Victoria Luna Keppel|Dec 11|
+382|SAS00382|F9FD51CPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Caleb Thorne Satterwhite|1:1 - Caleb Thorne Satterwhite|Dec 11|
+399|Sas00399|F9FD51X7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+504|SAS00504|F9FD51HWMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+614|Sas00614|FFLJG00RMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+390|SAS00390|F9FD50R5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+434|SAS00434|F9FD50H7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Claude Hutton Royce Johnson Fraser|1:1 - Hutton Royce Johnson Fraser|Dec 11|
+584|SAS00584|FFLGQ04VMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+583|SAS00583|FFKH2051MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+347|SAS00347|F9FD52HNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+366|SAS00366|F9FD529SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen
+491|Sas00491|F9FD5286MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+392|SAS00392|F9FD50JEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+372|SAS00372|F9FD52D9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+374|SAS00374|F9FD51UNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
+PENDING|||iPad 128GB|||||UNTAGGED PENDING
+508|HS00508|FVFHTFXQQ6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Joseph K George|Dec 10|
+541|Sas00541|FVFD52SJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+201|HS00201|C02G104MQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10|
+590|SAS00590|FVFHTDJRQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10|
+537|SAS00537|FVFD50W0Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
+567|sas00567|FVFDK1N3Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
+501|HS00501|FVFHTB3DQ6L3|MacBook|MacBook Air (M1, 2020)||Shared - HS-MS English MacBooks|Dec 10|
+283|SAS00283|FVFD575UMNHY|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+158|HS00158|FVFD52NSQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+139|HS00139|C02G5246Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Lawson Everett Luke|Dec 10|
+520|HS00520|FVFHTGZQQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10|
+578|SAS00578|FVFDK1N2Q0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+179|HS00179|C02G5141Q6L3|MacBook|MacBook Air (M1, 2020)||Shared - Spare MacBooks|Dec 10|
+595|sas00595|FVFHTEPBQ6L3|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+026|HS00026|C02G52L5Q6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10|
+199|HS00199|C02G35CJQ6L3|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
+546|||MacBook||||Dec 10|AMBIGUOUS: Sas00546 serial FVFD52QSQ0WM (Sue DiTommaso MacBook Air, Limbo); HS00546 serial F99Y2DR2LV (Limbo) - check serial on device
+523|HS00523|FVFD52YPQ0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
+636|||MacBook||||Dec 10|NOT IN MOSYLE
+521|HS00521|M2QGG3X097|MacBook|MacBook Air (M2, 2022)||1:1 - Landen Dale Roberts|Dec 10|
+528|HS00528|GKQYC7VMQ7|MacBook|MacBook Air (M2, 2022)||1:1 - Piper Ann Nobles|Dec 10|
+526|HS00526|L7J76R0919|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10|
+267|||MacBook||||Dec 10|NOT IN MOSYLE
+212|HS00212|C2QR0702FD|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10|
+253|HS00253|MDVX69CVYK|MacBook|MacBook Air (2022)||Limbo|Dec 10|
+210|hs00210|CPXMWT34HH|MacBook|MacBook Air (M2, 2022)||1:1 - Matthew John Sobota|Dec 10|
+069|HS00069|C02Q31LPG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
+068|||MacBook||||Dec 10|NOT IN MOSYLE
+229|SAS00229|C02SK3SQH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
+112|HS00112|C02Q4PEUG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Shared - Spare MacBooks|Dec 10|
+072|HS00072|C2VN63F3G085|MacBook|MacBook Air (13-inch, Mid 2013)||1:1 - SPN Spare MacBook 5|Dec 10|
+031|HS00031|C1MS2X6TH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||1:1 - Shane Alden Hylton|Dec 10|
+587|||MacBook||||Dec 10|NOT IN MOSYLE
+084|HS00084|C02W8K43J1WK|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
+260|||MacBook||||Dec 10|NOT IN MOSYLE
+048|HS00048|C1MS2X5XH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
+119|HS00119|FVFYWQFYJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+025|HS00025|C02TX7XRJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10|
+118|||MacBook||||Dec 10|NOT IN MOSYLE
+225|HS00225|JQYYJNVW4Q|MacBook|MacBook Air (M2, 2022)||1:1 - Susan Wagner|Dec 10|
+060|||MacBook||||Dec 10|NOT IN MOSYLE
+543|SAS00543|FVFD50VJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 11|
+596|SAS00596|FVFHTGYLQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 11|
+593|SAS00593|FVFHTAH3Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - John Girshovich|Dec 11|John's MacBook
+PENDING|||MacBook|||||UNTAGGED PENDING
+SEED-END
+</script>
+
+<script>
+"use strict";
+/* ================================================================
+   IT Room Inventory v0.1 (starter)
+   Structure for future phases:
+   - DATA layer: seed (above) -> normalize -> in-memory array ->
+     localStorage on this device. A future Sheet backend only has
+     to replace loadData()/saveData() below.
+   - Future tabs (Boxes, Movement log, Reconcile) plug into the
+     same tab switcher and read the same `devices` array.
+   ================================================================ */
+var SEED_VERSION = 1;
+var STORAGE_KEY = "it-room-inventory-v0.1";
+var STATUSES = ["On shelf","Spare","Boxed","Assigned","Broken","Missing","Limbo","Needs check"];
+var TYPES = ["iPad 64GB","iPad 128GB","MacBook"];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- Seed parsing + normalization ---------- */
+function inferIpadType(serial, model){
+  if (/MF3R$/.test(serial) || /Q1GH$/.test(serial)) return "iPad 128GB";
+  if (/MF3M$/.test(serial)) return "iPad 64GB";
+  if (model && model.indexOf("8th generation") > -1) return "iPad 128GB";
+  if (model && model.indexOf("9th generation") > -1) return "iPad 64GB";
+  return "iPad 64GB";
+}
+function cleanModel(m){
+  if (!m) return "";
+  if (m.indexOf("WiPad") > -1) return "iPad 7th Gen 10.2-inch (WiFi)";
+  return m;
+}
+function flagCategory(flag){
+  if (!flag) return "";
+  if (/NOT IN MOSYLE/i.test(flag)) return "Not in Mosyle";
+  if (/AMBIGUOUS/i.test(flag)) return "Ambiguous tag";
+  if (/UNTAGGED/i.test(flag)) return "Untagged";
+  if (/cracked/i.test(flag)) return "Cracked screen";
+  return "";
+}
+function normalizeRow(p, idx){
+  var tag=p[0]||"", fullTag=p[1]||"", serial=p[2]||"", type=p[3]||"", model=p[4]||"",
+      assignedUser=p[5]||"", assignment=p[6]||"", counted=p[7]||"", flag=p[8]||"";
+  /* Rows where the type column actually holds a model string (transcription slips):
+     shift the remaining fields back into place. */
+  var typeLooksLikeModel = /(10\.2-inch|generation|MacBook Air|iMac)/.test(type) && TYPES.indexOf(type) === -1;
+  if (typeLooksLikeModel){
+    if (model && !/(iPad|MacBook|iMac)/.test(model) && /^(Dec \d+)$/.test(assignment)){
+      /* person name landed in the model column */
+      flag = counted; counted = assignment; assignment = assignedUser; assignedUser = model;
+    }
+    model = type; type = "";
+  }
+  model = cleanModel(model);
+  if (!type){
+    type = /MacBook|iMac/.test(model) ? "MacBook" : inferIpadType(serial, model);
+  }
+  if (/MacBook|iMac/.test(model) && type !== "MacBook") type = "MacBook";
+  if (TYPES.indexOf(type) === -1) type = /MacBook|iMac/.test(model) ? "MacBook" : inferIpadType(serial, model);
+  /* MacBook assignees live in the assignment string */
+  if (!assignedUser && assignment.indexOf("1:1 - ") === 0) assignedUser = assignment.slice(6);
+  var cat = flagCategory(flag);
+  var notes = "";
+  if (cat === "Ambiguous tag") notes = flag;
+  else if (cat === "Cracked screen") notes = "Cracked screen noted during the shelf count.";
+  else if (flag && !cat) notes = flag;
+  if (tag === "PENDING"){ fullTag = ""; }
+  return {
+    id: "seed-" + idx,
+    tag: tag, fullTag: fullTag, serial: serial, type: type, model: model,
+    assignedUser: assignedUser, assignment: assignment,
+    status: cat ? "Needs check" : "On shelf",
+    location: "IT room shelf",
+    condition: cat === "Cracked screen" ? "Cracked screen" : "Good",
+    value: 0,
+    counted: counted,
+    flag: cat,
+    flagDetail: cat ? flag : "",
+    notes: notes
+  };
+}
+function parseSeed(){
+  var raw = $("seed-data").textContent;
+  var start = raw.indexOf("SEED-START"), end = raw.indexOf("SEED-END");
+  var body = raw.slice(start + 10, end).trim();
+  var lines = body.split(/\r?\n/).filter(function(l){ return l.trim().length; });
+  return lines.map(function(l, i){ return normalizeRow(l.split("|"), i); });
+}
+
+/* ---------- Data layer (swap these two for a Sheet backend later) ---------- */
+var devices = [];
+function loadData(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.version === SEED_VERSION && Array.isArray(parsed.devices) && parsed.devices.length){
+        devices = parsed.devices; return;
+      }
+    }
+  }catch(e){}
+  devices = parseSeed();
+  saveData();
+}
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: SEED_VERSION, devices: devices })); }catch(e){}
+}
+
+/* ---------- Derived counts ---------- */
+function isFlagged(d){ return !!d.flag; }
+function isAssigned(d){ return !!d.assignedUser || (d.assignment || "").indexOf("1:1") === 0; }
+function counts(){
+  var c = { total: devices.length, byType:{}, byStatus:{}, byModel:{},
+            assign11:0, shared:0, limbo:0, other:0,
+            flagged:0, notInMosyle:0, ambiguous:0, untagged:0, cracked:0,
+            assigned:0, unassigned:0, value:0 };
+  devices.forEach(function(d){
+    c.byType[d.type] = (c.byType[d.type]||0)+1;
+    c.byStatus[d.status] = (c.byStatus[d.status]||0)+1;
+    var m = d.model || "(model not recorded)";
+    c.byModel[m] = (c.byModel[m]||0)+1;
+    var a = d.assignment || "";
+    if (a === "Limbo") c.limbo++;
+    else if (a.indexOf("Shared") === 0) c.shared++;
+    else if (a.indexOf("1:1") === 0) c.assign11++;
+    else c.other++;
+    if (d.flag){ c.flagged++;
+      if (d.flag === "Not in Mosyle") c.notInMosyle++;
+      if (d.flag === "Ambiguous tag") c.ambiguous++;
+      if (d.flag === "Untagged") c.untagged++;
+    }
+    if (d.condition === "Cracked screen") c.cracked++;
+    if (isAssigned(d)) c.assigned++; else c.unassigned++;
+    c.value += Number(d.value) || 0;
+  });
+  return c;
+}
+
+/* ---------- Rendering: dashboard ---------- */
+function barRows(el, entries, max, cls){
+  el.innerHTML = entries.map(function(e){
+    var pct = max ? Math.max(2, Math.round(e[1]/max*100)) : 0;
+    return '<div class="bar-row"><span>' + esc(e[0]) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill ' + (cls||"") + '" style="display:block;width:' + pct + '%"></span></span>' +
+      '<span class="bar-num">' + e[1] + '</span></div>';
+  }).join("");
+}
+function renderDashboard(){
+  var c = counts();
+  $("flagTabCount").textContent = flagList().length;
+  var cards = [
+    { big: c.total, label: "devices counted on the shelves, Dec 10–11" },
+    { big: c.byType["iPad 64GB"]||0, label: "iPads — 64GB" },
+    { big: c.byType["iPad 128GB"]||0, label: "iPads — 128GB" },
+    { big: c.byType["MacBook"]||0, label: "MacBooks" },
+    { big: c.limbo, label: "in Limbo in Mosyle (no current user)", cls:"" },
+    { big: c.assigned + " / " + c.unassigned, label: "assigned to a person / not assigned" },
+    { big: flagList().length, label: "open items under Flagged (incl. cracked screens)", cls:"alert" },
+    { big: c.cracked, label: "cracked screens", cls:"warncard" },
+    { big: "$" + c.value.toLocaleString(), label: "estimated total value (fill in per device)" }
+  ];
+  $("statCards").innerHTML = cards.map(function(k){
+    return '<div class="card ' + (k.cls||"") + '"><div class="big">' + esc(k.big) + '</div><div class="label">' + esc(k.label) + '</div></div>';
+  }).join("");
+  var maxType = Math.max.apply(null, TYPES.map(function(t){ return c.byType[t]||0; }).concat([1]));
+  barRows($("barsType"), TYPES.map(function(t){ return [t, c.byType[t]||0]; }), maxType, "teal");
+  var statusEntries = STATUSES.filter(function(s){ return c.byStatus[s]; }).map(function(s){ return [s, c.byStatus[s]]; });
+  barRows($("barsStatus"), statusEntries, Math.max.apply(null, statusEntries.map(function(e){return e[1];}).concat([1])), "");
+  var assignEntries = [["1:1 assigned", c.assign11], ["Shared", c.shared], ["Limbo", c.limbo]];
+  if (c.other) assignEntries.push(["No Mosyle match / not recorded", c.other]);
+  barRows($("barsAssign"), assignEntries, Math.max.apply(null, assignEntries.map(function(e){return e[1];}).concat([1])), "purple");
+  $("assignNote").innerHTML = "<strong>" + c.assigned + "</strong> devices are assigned to a named person; <strong>" + c.unassigned + "</strong> are not (Limbo, shared pools, or unmatched).";
+  var modelEntries = Object.keys(c.byModel).map(function(m){ return [m, c.byModel[m]]; }).sort(function(a,b){ return b[1]-a[1]; });
+  barRows($("barsModel"), modelEntries, modelEntries.length ? modelEntries[0][1] : 1, "");
+}
+
+/* ---------- Rendering: devices ---------- */
+function deviceMatches(d){
+  var q = $("searchBox").value.trim().toLowerCase();
+  var t = $("filterType").value, s = $("filterStatus").value, f = $("filterFlagged").checked;
+  if (t && d.type !== t) return false;
+  if (s && d.status !== s) return false;
+  if (f && !isFlagged(d) && d.condition !== "Cracked screen") return false;
+  if (!q) return true;
+  var hay = [d.tag, d.fullTag, d.serial, d.type, d.model, d.assignedUser, d.assignment, d.location, d.notes].join(" ").toLowerCase();
+  return hay.indexOf(q) > -1;
+}
+function assignChip(d){
+  var a = d.assignment || "";
+  if (a === "Limbo") return '<span class="chip limbo">Limbo</span>';
+  if (a.indexOf("Shared") === 0) return '<span class="chip">Shared</span>';
+  if (a.indexOf("1:1") === 0) return '<span class="chip assigned">1:1</span>';
+  return "";
+}
+function renderDevices(){
+  var list = devices.filter(deviceMatches);
+  $("resultCount").innerHTML = "Showing <strong>" + list.length + "</strong> of <strong>" + devices.length + "</strong> devices. Tap a device to view or edit it.";
+  $("noResults").classList.toggle("hidden", list.length > 0);
+  $("deviceList").innerHTML = list.map(function(d){
+    var title = d.fullTag ? d.fullTag : (d.tag === "PENDING" ? "No asset tag yet" : "Tag " + d.tag);
+    var sub = [d.type, d.model].filter(Boolean).join(" · ");
+    var who = d.assignedUser ? "Assigned: " + d.assignedUser : (d.assignment || "");
+    var chips = assignChip(d) +
+      '<span class="chip status">' + esc(d.status) + '</span>' +
+      (d.condition === "Cracked screen" ? '<span class="chip cracked">Cracked screen</span>' : "") +
+      (d.flag ? '<span class="chip flag">' + esc(d.flag) + '</span>' : "");
+    return '<button type="button" class="device" data-id="' + esc(d.id) + '">' +
+      '<span><span class="tagline">' + esc(title) + '</span><br>' +
+      '<span class="meta">' + esc(sub) + '</span><br>' +
+      '<span class="serial">' + esc(d.serial || "Serial not recorded") + '</span>' +
+      (who ? '<br><span class="meta">' + esc(who) + '</span>' : "") +
+      '</span><span class="chips">' + chips + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".device"), function(el){
+    el.addEventListener("click", function(){ openEditor(el.getAttribute("data-id")); });
+  });
+}
+
+/* ---------- Rendering: flagged ---------- */
+function flagList(){
+  return devices.filter(function(d){ return isFlagged(d) || d.condition === "Cracked screen"; });
+}
+function flagReason(d){
+  if (d.flag === "Not in Mosyle") return "Counted on the shelf, but this tag has no record in the Mosyle exports. Check the tag was read correctly, then look the device up in Mosyle by its serial number once it has one.";
+  if (d.flag === "Ambiguous tag") return "Mosyle uses this tag on two different devices. Read the serial number on the device itself to settle which one this is, then fill in the serial and clear the flag.";
+  if (d.flag === "Untagged") return "A device with no asset tag, found during the count. Give it the next free tag, record the serial, and clear this flag.";
+  if (d.condition === "Cracked screen") return "Cracked screen noted during the shelf count. Decide: repair, keep as a spare with the crack recorded, or retire.";
+  return d.flagDetail || "";
+}
+function renderFlagged(){
+  var groups = [
+    { key:"Not in Mosyle", title:"Not in Mosyle", cls:"" },
+    { key:"Ambiguous tag", title:"Ambiguous — tag used twice in Mosyle", cls:"" },
+    { key:"Untagged", title:"No asset tag yet", cls:"" },
+    { key:"Cracked screen", title:"Cracked screens", cls:"amber" }
+  ];
+  $("flagGroups").innerHTML = groups.map(function(g){
+    var items = devices.filter(function(d){
+      return g.key === "Cracked screen" ? d.condition === "Cracked screen" : d.flag === g.key;
+    });
+    if (!items.length) return "";
+    return '<div class="flag-group"><h3>' + esc(g.title) + ' — ' + items.length + '</h3>' +
+      items.map(function(d){
+        var title = d.fullTag ? d.fullTag : (d.tag === "PENDING" ? "Untagged " + d.type : "Tag " + d.tag + " (" + d.type + ")");
+        return '<button type="button" class="flag-item ' + g.cls + '" data-id="' + esc(d.id) + '">' +
+          '<span class="t">' + esc(title) + '</span>' +
+          '<span class="d" style="display:block">' + esc(flagReason(d)) + '</span>' +
+          (d.notes ? '<span class="note" style="display:block">' + esc(d.notes) + '</span>' : "") +
+          '</button>';
+      }).join("") + '</div>';
+  }).join("") || '<p class="prose">Nothing is flagged right now. Every counted device has a settled Mosyle match.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll(".flag-item"), function(el){
+    el.addEventListener("click", function(){ openEditor(el.getAttribute("data-id")); });
+  });
+}
+
+function renderAll(){ renderDashboard(); renderDevices(); renderFlagged(); }
+
+/* ---------- Editor ---------- */
+var editingId = null;
+function openEditor(id){
+  var d = devices.filter(function(x){ return x.id === id; })[0];
+  editingId = id;
+  $("editorTitle").textContent = d ? ("Device " + (d.fullTag || d.tag)) : "Add device";
+  $("f-fullTag").value = d ? d.fullTag : "";
+  $("f-serial").value = d ? d.serial : "";
+  $("f-type").value = d ? d.type : "iPad 64GB";
+  $("f-model").value = d ? d.model : "";
+  $("f-assignedUser").value = d ? d.assignedUser : "";
+  $("f-assignment").value = d ? d.assignment : "";
+  $("f-status").value = d ? d.status : "On shelf";
+  $("f-condition").value = d ? d.condition : "Good";
+  $("f-location").value = d ? d.location : "IT room shelf";
+  $("f-value").value = d && d.value ? d.value : "";
+  $("f-counted").value = d ? d.counted : "";
+  $("f-flag").value = d ? (d.flagDetail || d.flag || "") : "";
+  $("f-notes").value = d ? d.notes : "";
+  $("btnDelete").classList.toggle("hidden", !d);
+  $("deleteConfirm").classList.add("hidden");
+  $("editor").showModal();
+}
+function closeEditor(){ $("editor").close(); editingId = null; }
+$("btnCancel").addEventListener("click", closeEditor);
+$("btnSave").addEventListener("click", function(){
+  var fullTag = $("f-fullTag").value.trim();
+  var vals = {
+    fullTag: fullTag,
+    tag: fullTag ? (fullTag.replace(/^(SAS|HS)/i, "").replace(/^0+/, "") || fullTag) : "PENDING",
+    serial: $("f-serial").value.trim(),
+    type: $("f-type").value,
+    model: $("f-model").value.trim(),
+    assignedUser: $("f-assignedUser").value.trim(),
+    assignment: $("f-assignment").value.trim(),
+    status: $("f-status").value,
+    condition: $("f-condition").value,
+    location: $("f-location").value.trim(),
+    value: Number($("f-value").value) || 0,
+    counted: $("f-counted").value.trim(),
+    notes: $("f-notes").value.trim()
+  };
+  var flagText = $("f-flag").value.trim();
+  vals.flag = flagCategory(flagText);
+  vals.flagDetail = flagText;
+  if (editingId){
+    devices = devices.map(function(d){
+      if (d.id !== editingId) return d;
+      var merged = {}; for (var k in d) merged[k] = d[k];
+      for (var k2 in vals) merged[k2] = vals[k2];
+      return merged;
+    });
+    toast("Device saved.");
+  } else {
+    vals.id = "added-" + Date.now();
+    devices.unshift(vals);
+    toast("Device added.");
+  }
+  saveData(); renderAll(); closeEditor();
+});
+$("btnDelete").addEventListener("click", function(){ $("deleteConfirm").classList.remove("hidden"); });
+$("btnDeleteNo").addEventListener("click", function(){ $("deleteConfirm").classList.add("hidden"); });
+$("btnDeleteYes").addEventListener("click", function(){
+  devices = devices.filter(function(d){ return d.id !== editingId; });
+  saveData(); renderAll(); closeEditor(); toast("Device deleted.");
+});
+$("btnAdd").addEventListener("click", function(){ openEditor(null); });
+
+/* ---------- Toast ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 2600);
+}
+
+/* ---------- Tabs ---------- */
+Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
+  tab.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(x){ x.setAttribute("aria-selected", "false"); });
+    tab.setAttribute("aria-selected", "true");
+    ["dashboard","devices","flagged","about"].forEach(function(v){
+      $("view-" + v).classList.toggle("hidden", v !== tab.getAttribute("data-view"));
+    });
+    window.scrollTo(0, 0);
+  });
+});
+
+/* ---------- Filters ---------- */
+["searchBox","filterType","filterStatus"].forEach(function(id){
+  $(id).addEventListener("input", renderDevices);
+  $(id).addEventListener("change", renderDevices);
+});
+$("filterFlagged").addEventListener("change", renderDevices);
+(function(){
+  var sel = $("filterStatus");
+  STATUSES.forEach(function(s){ var o = document.createElement("option"); o.textContent = s; sel.appendChild(o); });
+})();
+
+/* ---------- Export / Import / Reset / Print ---------- */
+var CSV_COLS = ["tag","fullTag","serial","type","model","assignedUser","assignment","status","location","condition","value","counted","flag","flagDetail","notes"];
+function csvEscape(v){
+  v = String(v == null ? "" : v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function toCSV(){
+  var lines = [CSV_COLS.join(",")];
+  devices.forEach(function(d){
+    lines.push(CSV_COLS.map(function(c){
+      return csvEscape(c === "flag" ? (d.flagDetail || d.flag || "") : d[c]);
+    }).join(","));
+  });
+  return lines.join("\n");
+}
+function downloadCSV(){
+  var blob = new Blob([toCSV()], { type: "text/csv" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "it-room-inventory.csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("CSV downloaded — it holds the list exactly as it stands now.");
+}
+$("btnExportTop").addEventListener("click", downloadCSV);
+$("btnExport2").addEventListener("click", downloadCSV);
+function parseCSV(text){
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if (inQ){
+      if (ch === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ","){ row.push(cur); cur = ""; }
+    else if (ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (ch !== "\r") cur += ch;
+  }
+  if (cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.join("").trim().length; });
+}
+$("importFile").addEventListener("change", function(){
+  var file = this.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var text = String(reader.result || "");
+      var imported = [];
+      if (text.indexOf("|") > -1 && text.indexOf(",") === -1){
+        imported = text.split(/\r?\n/).filter(function(l){ return l.trim(); }).map(function(l, i){ return normalizeRow(l.split("|"), i); });
+      } else {
+        var rows = parseCSV(text);
+        var head = rows[0].map(function(h){ return h.trim(); });
+        imported = rows.slice(1).map(function(r, i){
+          var d = { id: "import-" + i, status:"On shelf", location:"IT room shelf", condition:"Good", value:0, flag:"", flagDetail:"", notes:"" };
+          head.forEach(function(h, j){
+            if (h === "flag"){ d.flagDetail = r[j] || ""; d.flag = flagCategory(d.flagDetail); }
+            else if (h === "value") d.value = Number(r[j]) || 0;
+            else if (CSV_COLS.indexOf(h) > -1) d[h] = r[j] || "";
+          });
+          return d;
+        });
+      }
+      if (!imported.length) throw new Error("empty");
+      devices = imported; saveData(); renderAll();
+      toast("Imported " + imported.length + " devices. The previous list was replaced.");
+    }catch(e){
+      toast("That file could not be read as an inventory list. Export a CSV first to see the expected format.");
+    }
+    $("importFile").value = "";
+  };
+  reader.readAsText(file);
+});
+$("btnReset").addEventListener("click", function(){
+  if ($("btnReset").getAttribute("data-armed")){
+    devices = parseSeed(); saveData(); renderAll();
+    $("btnReset").removeAttribute("data-armed"); $("btnReset").textContent = "Reset to shelf-count data";
+    toast("Back to the original Dec 10–11 shelf count.");
+  } else {
+    $("btnReset").setAttribute("data-armed", "1");
+    $("btnReset").textContent = "Tap again to confirm reset";
+    setTimeout(function(){ $("btnReset").removeAttribute("data-armed"); $("btnReset").textContent = "Reset to shelf-count data"; }, 5000);
+  }
+});
+
+/* ---------- Init ---------- */
+loadData();
+renderAll();
+</script>
+</body>
+</html>
