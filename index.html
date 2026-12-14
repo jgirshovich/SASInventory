@@ -195,7 +195,7 @@
 
     <div class="two-col">
       <section class="panel" aria-labelledby="h-byassign">
-        <h2 id="h-byassign">Mosyle assignment</h2>
+        <h2 id="h-byassign">Mosyle assignment (shelf devices only)</h2>
         <div class="bars" id="barsAssign"></div>
         <p class="source-line" id="assignNote"></p>
       </section>
@@ -657,7 +657,7 @@ function renderDashboard(){
     { big: c.byType["iPad 128GB"]||0, label: "iPads — 128GB" },
     { big: c.byType["MacBook"]||0, label: "MacBooks" },
     { big: c.limbo, label: "in Limbo in Mosyle (no current user)", cls:"" },
-    { big: c.assigned + " / " + c.unassigned, label: "assigned to a person / not assigned" },
+    { big: c.assigned, label: "Mosyle says assigned to a person — but on our shelf" },
     { big: flagList().length, label: "open items under Flagged (incl. cracked screens)", cls:"alert" },
     { big: c.cracked, label: "cracked screens", cls:"warncard" },
     { big: "$" + c.value.toLocaleString(), label: "estimated total value (fill in per device)" }
@@ -672,7 +672,7 @@ function renderDashboard(){
   var assignEntries = [["1:1 assigned", c.assign11], ["Shared", c.shared], ["Limbo", c.limbo]];
   if (c.other) assignEntries.push(["No Mosyle match / not recorded", c.other]);
   barRows($("barsAssign"), assignEntries, Math.max.apply(null, assignEntries.map(function(e){return e[1];}).concat([1])), "purple");
-  $("assignNote").innerHTML = "<strong>" + c.assigned + "</strong> devices are assigned to a named person; <strong>" + c.unassigned + "</strong> are not (Limbo, shared pools, or unmatched).";
+  $("assignNote").innerHTML = "Of the <strong>" + c.total + "</strong> devices counted on the shelves, Mosyle still shows <strong>" + c.assigned + "</strong> assigned to a named person — those records need updating, since the devices are here. The other <strong>" + c.unassigned + "</strong> are in Limbo, shared pools, or unmatched. Devices out in classrooms are not in this app yet.";
   var modelEntries = Object.keys(c.byModel).map(function(m){ return [m, c.byModel[m]]; }).sort(function(a,b){ return b[1]-a[1]; });
   barRows($("barsModel"), modelEntries, modelEntries.length ? modelEntries[0][1] : 1, "");
 }
