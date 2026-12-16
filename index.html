@@ -167,8 +167,8 @@
 <div class="wrap">
   <header>
     <h1>IT Room Inventory</h1>
-    <p class="lede">Every iPad and MacBook counted on the IT room shelves — what we have, where it stands in Mosyle, and what still needs a second look.</p>
-    <p class="source-line"><strong>Shelf count: December 10–11, 2026</strong> · Matched against Mosyle exports from December 9, 2026 · St. Anne&rsquo;s Catholic School</p>
+    <p class="lede">Every iPad and MacBook counted on the IT room shelves — what we have, where it stands in Mosyle and Apple School Manager, and what still needs a second look.</p>
+    <p class="source-line"><strong>Shelf count: December 10–11, 2026</strong> · Matched against Mosyle exports from December 9, 2026 and Apple School Manager from December 15, 2026 · St. Anne&rsquo;s Catholic School</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Inventory views">
@@ -199,6 +199,11 @@
         <div class="bars" id="barsAssign"></div>
         <p class="source-line" id="assignNote"></p>
       </section>
+      <section class="panel" aria-labelledby="h-byasm">
+        <h2 id="h-byasm">Apple School Manager (shelf devices only)</h2>
+        <div class="bars" id="barsAsm"></div>
+        <p class="source-line" id="asmNote"></p>
+      </section>
       <section class="panel" aria-labelledby="h-bymodel">
         <h2 id="h-bymodel">By model</h2>
         <div class="bars" id="barsModel"></div>
@@ -224,6 +229,13 @@
       <select id="filterStatus" aria-label="Filter by status">
         <option value="">All statuses</option>
       </select>
+      <select id="filterAsm" aria-label="Filter by Apple School Manager status">
+        <option value="">All ASM statuses</option>
+        <option value="Mosyle">In ASM — Mosyle</option>
+        <option value="STACS">In ASM — STACS</option>
+        <option value="Not in ASM">Not in ASM</option>
+        <option value="unknown">ASM unknown (no serial)</option>
+      </select>
       <label class="checkline"><input type="checkbox" id="filterFlagged" /> Flagged only</label>
       <button class="btn" id="btnAdd" type="button">+ Add device</button>
     </div>
@@ -235,7 +247,7 @@
   <!-- ============ FLAGGED ============ -->
   <section id="view-flagged" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-flagged">
     <h2>Open items that need a second look</h2>
-    <p class="prose">These are the devices the shelf count could not fully settle against Mosyle. Each one names the exact check to run — usually reading the serial number printed on the device itself. Tap any item to open it and record the result.</p>
+    <p class="prose">These are the devices the shelf count could not fully settle against Mosyle or Apple School Manager. Each one names the exact check to run — usually reading the serial number printed on the device itself. Tap any item to open it and record the result.</p>
     <div id="flagGroups"></div>
   </section>
 
@@ -243,12 +255,12 @@
   <section id="view-about" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-about">
     <h2>About this starter app</h2>
     <div class="prose">
-      <p>This is version 0.1 — a working starting point for the IT room inventory, built to be changed as the project settles. It already does the everyday jobs: view every counted device, search and filter the list, tap a device to correct or complete its record, add new devices, and see live counts and summaries on the dashboard.</p>
+      <p>This is version 0.2 — a working starting point for the IT room inventory, built to be changed as the project settles. It already does the everyday jobs: view every counted device, search and filter the list, tap a device to correct or complete its record, add new devices, and see live counts and summaries on the dashboard.</p>
       <p><strong>Where the data came from.</strong> Devices were counted shelf by shelf on December 10–11, 2026, reading each asset tag aloud. Those tags were then matched to the Mosyle exports of December 9, 2026: <strong>160 of the 179 tagged devices matched a Mosyle record by serial number</strong>. The rest are listed under Flagged with the reason — a tag Mosyle does not have, a tag Mosyle uses twice, or a device with no tag yet.</p>
+      <p><strong>Apple School Manager.</strong> On December 15, 2026 the shelf list was matched against Apple School Manager (663 devices school-wide: 475 under Mosyle, 188 under the old STACS service). Of the 160 shelf devices with serial numbers, <strong>152 are in ASM under Mosyle and 8 are not in ASM at all</strong> — those 8 are listed under Flagged. The other 22 shelf devices have no serial recorded yet, so their ASM status is unknown. School-wide, 232 devices sit in ASM but not in Mosyle (including 85 retired iPad minis under STACS) and 38 are in Mosyle but not in ASM; those cleanup lists are held with the inventory project files, since this app covers shelf devices only.</p>
       <p><strong>Editing.</strong> Changes are saved on this device as you work, so the list can be corrected right at the shelf. Use <strong>Export CSV</strong> to download the current list — for a backup, for printing, or to hand the data to the next version of the system. <strong>Import CSV</strong> loads a list in the same format and replaces what is here, which is how this starter will connect to a shared spreadsheet later.</p>
       <h3 style="margin-top:1.3rem">Planned next phases</h3>
       <ul>
-        <li><strong>Three-way match</strong> — bring in Apple School Manager so shelf, Mosyle, and ASM records are checked against each other.</li>
         <li><strong>Boxes</strong> — pack spare devices into numbered boxes, each with a printed contents list for inside and outside the box, and record which box every device is in.</li>
         <li><strong>Movement log</strong> — nothing leaves or returns to the IT room without a record of who took it, when, and when it is due back.</li>
         <li><strong>Shared spreadsheet backend</strong> — move the data into a Google Sheet so it is backed up, shared, and editable from any device, with this same interface on top.</li>
@@ -263,7 +275,7 @@
     <p class="source-line">Reset removes all edits made on this device and restores the original December 10–11 shelf count. Export first if you want to keep your changes.</p>
   </section>
 
-  <footer>IT Room Inventory v0.1 (starter) · Data: shelf count Dec 10–11, 2026, matched to Mosyle exports Dec 9, 2026 · Mosyle remains the system of record for device management.</footer>
+  <footer>IT Room Inventory v0.2 (starter) · Data: shelf count Dec 10–11, 2026, matched to Mosyle exports Dec 9, 2026 and Apple School Manager Dec 15, 2026 · Mosyle remains the system of record for device management.</footer>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -278,6 +290,13 @@
       <div class="field"><label for="f-model">Model</label><input id="f-model" autocomplete="off" /></div>
       <div class="field"><label for="f-assignedUser">Assigned user</label><input id="f-assignedUser" autocomplete="off" /></div>
       <div class="field"><label for="f-assignment">Mosyle assignment</label><input id="f-assignment" autocomplete="off" placeholder="e.g. Limbo, 1:1 - …, Shared - …" /></div>
+      <div class="field"><label for="f-asm">Apple School Manager</label>
+        <select id="f-asm">
+          <option value="">Unknown (no serial yet)</option>
+          <option value="Mosyle">In ASM — Mosyle</option>
+          <option value="STACS">In ASM — STACS</option>
+          <option value="Not in ASM">Not in ASM</option>
+        </select></div>
       <div class="field"><label for="f-status">Status</label>
         <select id="f-status">
           <option>On shelf</option><option>Spare</option><option>Boxed</option><option>Assigned</option>
@@ -310,201 +329,201 @@
 <!-- ================================================================
      SEED DATA — Dec 10–11, 2026 shelf count matched to Mosyle Dec 9.
      One row per device, pipe-delimited:
-     tag|fullTag|serial|type|model|assignedUser|assignment|counted|flag
+     tag|fullTag|serial|type|model|assignedUser|assignment|counted|flag|asm
      To reseed the app, replace the rows between SEED-START and
      SEED-END and bump SEED_VERSION in the script below.
      ================================================================ -->
 <script type="text/plain" id="seed-data">
 SEED-START
-337|SAS00337|F9GD7HSXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Sara Kate Pham|1:1 - Sara Kate Pham|Dec 10|
-342|SAS00342|F9GD7KYPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Bradford Thomas|1:1 - Ethan Bradford Thomas|Dec 10|
-457|SAS00457|F9GD7387MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-474|SAS00474|F9GD71AEMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adalynn Grace Meyer|1:1 - Adalynn Grace Meyer|Dec 10|
-616|Sas00616|FFLHH0FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Joshua Xavier Krasinski|1:1 - Joshua Xavier Krasinski|Dec 10|
-473|SAS00473|F9FD7Y0LMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Mary Kimberly Le|1:1 - Mary Kimberly Le|Dec 10|
-478|Sas00478|F9GD7B3ZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emmanuel Urrutia-Vazquez|1:1 - Emmanuel Urrutia-Vazquez|Dec 10|
-299|SAS00299|F9GD789HMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-462|Sas00462|F9GD7887MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-430|Sas00430|F9GD7L53MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Levi Steele Thomas|1:1 - Levi Steele Thomas|Dec 10|
-470|SAS00470|F9GD7AQXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-455|Sas00455|F9FD6019MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Tolani Zion Ola|1:1 - Tolani Zion Ola|Dec 10|
-527|Sas00527|DMPD8CTMMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Stopchick|1:1 - Emily Stopchick|Dec 10|
-312|||iPad 64GB||||Dec 10|NOT IN MOSYLE
-298|SAS00298|F9GD7LWYMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-524|SAS00524|DMPD8EG0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-619|SAS00619|GWWYMPQ36K|iPad 64GB|iPad (9th generation) (Wifi)|Mazzara Marie Novak|1:1 - Mazzara Marie Novak|Dec 10|
-429|SAS00429|F9GD7HT6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adelyn Hoai Anh Pham|1:1 - Adelyn Hoai Anh Pham|Dec 10|
-610|SAS00610|C6WXKHQMHQ|iPad 64GB|iPad (9th generation) (Wifi)|Claire K George|1:1 - Claire K George|Dec 10|
-333|Sas00333|F9GD78M6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Griffin Evans|1:1 - Griffin Evans|Dec 10|
-463|SAS00463|F9GD78ZQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-291|SAS00291|F9GD7HVUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Campus Ministry|Dec 10|
-290|SAS00290|F9GD7ARUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-292|SAS00292|F9GD7B2QMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 10|
-422|Sas00422|F9FD7U5BMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-423|Sas00423|F9GD7APSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-339|Sas00339|F9GD7LL9MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Matthew Thomas Raniszewski|1:1 - Matthew Thomas Raniszewski|Dec 10|
-340|SAS00340|F9FD3021MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-336|SAS00336|F9GD7LXZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-328|SAS00328|F9GD72TVMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-626|SAS00626|F2QRJJ74H7|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
-635|SAS00635|FC7C7HGX1P|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
-622|Sas00622|CLGJHQ9WYP|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
-627|SAS00627|LQY7JN616Q|iPad 64GB|iPad (9th generation) (Wifi)|Ben Dresbach|1:1 - Ben Dresbach|Dec 10|
-316|SAS00316|F9GD72JTMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-605|SAS00605|GQKYTWJ7WH|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10|
-633|SAS00633|HM436M6W35|iPad 64GB|iPad (9th generation) (Wifi)|Connor William Torres Kortum|1:1 - Connor William Torres Kortum|Dec 10|
-444|Sad00444|F9GD7LVWMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Claire Mckenzie Wieland|1:1 - Claire Mckenzie Wieland|Dec 10|
-306|SAS00306|F9GD7HBHMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-307|SAS00307|F9GD7LUUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Austin Nguyen|1:1 - Austin Nguyen|Dec 10|
-297|SAS00297|F9GD7309MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Digital Art iPad|Dec 10|
-326|||iPad 64GB||||Dec 10|AMBIGUOUS: Mosyle has SAS00326 serial GG7YL1KPJF8J (Sharon Ruble iPad, Limbo); SAS00326 serial F9GD77P5MF3M (Grace Cruz iPad, 1:1) - check serial on device
-467|Sas00467|F9GD71NUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Marguerite Oliny Kochilla|1:1 - Marguerite Oliny Kochilla|Dec 10|
-412|SAS00412|F9GD73H2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-475|||iPad 64GB||||Dec 10|NOT IN MOSYLE
-309|SAS00309|F9GD738CMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-305|Sas00305|F9GD7LV0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Elliott Williams Dever|1:1 - Elliott Williams Dever|Dec 10|
-302|SAS00302|F9GD72KNMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-320|||iPad 64GB||||Dec 11|AMBIGUOUS: Mosyle has Sas005320 serial GNFY0PWQNP (Zachary Key iPad, 1:1); Sas00320 serial F9GD7HRDMF3M (Limbo) - check serial on device
-325|Sas00325|F9GD7H15MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-343|SAS00343|F9FD7XM7MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-560|sas00560|FFLFC15FMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-240|Sas00240|GG7YL44JJF8J|iPad 64GB|iPad (6th generation)||Limbo|Dec 11|
-323|SAS00323|F9GD7LFQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-458|Sas00458|F9GD7H9JMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Anne Prodromides|1:1 - Emily Anne Prodromides|Dec 11|
-548|SAS00548|F9GCT9P2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Andrew Wayne Satterwhite|1:1 - Andrew Wayne Satterwhite|Dec 11|
-609|||iPad 64GB||||Dec 11|NOT IN MOSYLE
-451|SAS00451|F9GD7B3YMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Olivia Nora Wells|1:1 - Olivia Nora Wells|Dec 11|
-411|Sas00411|F9GD72FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-311|SAS00311|F9GD72T1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Jane Kochilla|1:1 - Victoria Jane Kochilla|Dec 11|
-301|SAS00301|F9GD72SPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-324|SAS00324|F9GD7KX6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-425|SAS00425|F9GD7LHDMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Savannah Jean Weaver|1:1 - Savannah Jean Weaver|Dec 11|
-582|SAS00582|FFLGW2P1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-293|SAS00293|F9GD72K5MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-602|SAS00602|K2N0XP0WGK|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 11|
-472|SAS00472|F9GD7AN0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-096|SAS00096|DMQPJW06FK10|iPad 64GB|iPad Air||Limbo|Dec 11|
-310|SAS00310|F9GD7ACSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-196|||iPad 64GB||||Dec 11|NOT IN MOSYLE
-092|||iPad 64GB||||Dec 11|NOT IN MOSYLE
-402|SAS00402|F9GD7LQSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-PENDING|||iPad 64GB|||||UNTAGGED PENDING
-549|SAS00549|F6MDJB22Q1GH|iPad 128GB|iPad (8th generation) (Wifi)||Limbo|Dec 10|
-534|Sas00534|F9FD51VQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Morello Hunter|1:1 - Ethan Morello Hunter|Dec 10|
-529|SAS00529|DMPD8TLRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-373|Sas00373|F9FD526CMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-519|Sas00519|F9FD520YMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-436|Sas00436|F9FD51K5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-364|Sas00364|F9FD52F8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-396|Sas396|F9FD52AEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-579|SAS00579|FFLG40ABMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Elizabeth Anne Pham|1:1 - Elizabeth Anne Pham|Dec 10|
-410|SAS00410|F9FD528PMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Rachael Kathryn Dresbach|1:1 - Rachael Kathryn Dresbach|Dec 10|
-503|SAS00503|F9FD522QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Alison Marie Barney|1:1 - Alison Marie Barney|Dec 10|
-383|||iPad 128GB||||Dec 10|NOT IN MOSYLE
-493|SAS00493|F9FD51N4MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Garrett Landon Rodriguez|1:1 - Garrett Landon Rodriguez|Dec 10|
-486|SAS00486|F9FD52EKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Kayla Mary Ross|1:1 - Kayla Mary Ross|Dec 10|
-495|SAS00495|F9FD51SYMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Landon Voss Thomas|1:1 - Landon Voss Thomas|Dec 10|
-355|Sas00355|F9FD52JKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Abigail Cardona|1:1 - Abigail Cardona|Dec 10|
-505|Sas00505|F9FD511SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Nicolas Galante Martin|1:1 - Nicolas Galante Martin|Dec 10|
-557|SAS00557|FFLFD0B8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Rose Algerio|1:1 - Emily Rose Algerio|Dec 10|
-488|||iPad 128GB||||Dec 10|NOT IN MOSYLE
-407|||iPad 128GB||||Dec 10|NOT IN MOSYLE
-506|SAS00506|F9FD52ESMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-500|SAS00500|F9FD51NPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-404|SAS00404|F9FD52F9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-437|SAS00437|F9FD529QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-561|Sas00561|FFLDT0JSMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Christopher Tran|1:1 - Christopher Tran|Dec 10|
-406|SAS00406|F9FD52GRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-435|Sas00435|F9FD52FTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-440|Sas00440|F9FD51YTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Luke Francis Thomas|1:1 - Luke Francis Thomas|Dec 10|
-395|SAS00395|F9FD50YLMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-517|Sas00517|F9FD521AMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Reagan Rose Novak|1:1 - Reagan Rose Novak|Dec 10|
-553|SAS00553|F6MDJB8RQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|Melody Perrini|1:1 - Melody Perrini|Dec 10|
-368|SAS00368|F9FD520DMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10|
-511|SAS00511|F9FD52DQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Julia Kathleen Zimmerman|1:1 - Julia Kathleen Zimmerman|Dec 10|
-533|Sas00533|DMPD8D61MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 11|
-547|Sas00547|F9FD52AHMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-379|SAS00379|F9FD51WUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-510|SAS00510|F9FD52E8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-371|SAS00371|F9FD51S8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-496|||iPad 128GB||||Dec 11|NOT IN MOSYLE
-518|SAS00518|F9FD51G8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-417|SAS00417|F9FD51ASMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-487|SAS00487|F9FD51B3MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Lukas Philip Lenertz|1:1 - Lukas Philip Lenertz|Dec 11|
-573|SAS00573|F9FG705YQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|James Edward Pinzker|1:1 - James Edward Pinzker|Dec 11|
-562|SAS00562|FFLDV034MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-485|48500485|F9FD51HTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen
-572|SAS00572|F9FG70EAQ1GH|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-513|SAS00513|F9FD51AUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Samantha Lynn Rhode|1:1 - Samantha Lynn Rhode|Dec 11|
-501|Sas00501|F9FD50SEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-611|Sas00611|FFLHL070MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Luna Keppel|1:1 - Victoria Luna Keppel|Dec 11|
-382|SAS00382|F9FD51CPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Caleb Thorne Satterwhite|1:1 - Caleb Thorne Satterwhite|Dec 11|
-399|Sas00399|F9FD51X7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-504|SAS00504|F9FD51HWMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-614|Sas00614|FFLJG00RMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-390|SAS00390|F9FD50R5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-434|SAS00434|F9FD50H7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Claude Hutton Royce Johnson Fraser|1:1 - Hutton Royce Johnson Fraser|Dec 11|
-584|SAS00584|FFLGQ04VMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-583|SAS00583|FFKH2051MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-347|SAS00347|F9FD52HNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-366|SAS00366|F9FD529SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen
-491|Sas00491|F9FD5286MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-392|SAS00392|F9FD50JEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-372|SAS00372|F9FD52D9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-374|SAS00374|F9FD51UNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|
-PENDING|||iPad 128GB|||||UNTAGGED PENDING
-508|HS00508|FVFHTFXQQ6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Joseph K George|Dec 10|
-541|Sas00541|FVFD52SJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-201|HS00201|C02G104MQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10|
-590|SAS00590|FVFHTDJRQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10|
-537|SAS00537|FVFD50W0Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
-567|sas00567|FVFDK1N3Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
-501|HS00501|FVFHTB3DQ6L3|MacBook|MacBook Air (M1, 2020)||Shared - HS-MS English MacBooks|Dec 10|
-283|SAS00283|FVFD575UMNHY|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-158|HS00158|FVFD52NSQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-139|HS00139|C02G5246Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Lawson Everett Luke|Dec 10|
-520|HS00520|FVFHTGZQQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10|
-578|SAS00578|FVFDK1N2Q0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-179|HS00179|C02G5141Q6L3|MacBook|MacBook Air (M1, 2020)||Shared - Spare MacBooks|Dec 10|
-595|sas00595|FVFHTEPBQ6L3|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-026|HS00026|C02G52L5Q6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10|
-199|HS00199|C02G35CJQ6L3|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
-546|||MacBook||||Dec 10|AMBIGUOUS: Sas00546 serial FVFD52QSQ0WM (Sue DiTommaso MacBook Air, Limbo); HS00546 serial F99Y2DR2LV (Limbo) - check serial on device
-523|HS00523|FVFD52YPQ0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10|
-636|||MacBook||||Dec 10|NOT IN MOSYLE
-521|HS00521|M2QGG3X097|MacBook|MacBook Air (M2, 2022)||1:1 - Landen Dale Roberts|Dec 10|
-528|HS00528|GKQYC7VMQ7|MacBook|MacBook Air (M2, 2022)||1:1 - Piper Ann Nobles|Dec 10|
-526|HS00526|L7J76R0919|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10|
-267|||MacBook||||Dec 10|NOT IN MOSYLE
-212|HS00212|C2QR0702FD|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10|
-253|HS00253|MDVX69CVYK|MacBook|MacBook Air (2022)||Limbo|Dec 10|
-210|hs00210|CPXMWT34HH|MacBook|MacBook Air (M2, 2022)||1:1 - Matthew John Sobota|Dec 10|
-069|HS00069|C02Q31LPG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
-068|||MacBook||||Dec 10|NOT IN MOSYLE
-229|SAS00229|C02SK3SQH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
-112|HS00112|C02Q4PEUG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Shared - Spare MacBooks|Dec 10|
-072|HS00072|C2VN63F3G085|MacBook|MacBook Air (13-inch, Mid 2013)||1:1 - SPN Spare MacBook 5|Dec 10|
-031|HS00031|C1MS2X6TH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||1:1 - Shane Alden Hylton|Dec 10|
-587|||MacBook||||Dec 10|NOT IN MOSYLE
-084|HS00084|C02W8K43J1WK|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
-260|||MacBook||||Dec 10|NOT IN MOSYLE
-048|HS00048|C1MS2X5XH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10|
-119|HS00119|FVFYWQFYJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-025|HS00025|C02TX7XRJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10|
-118|||MacBook||||Dec 10|NOT IN MOSYLE
-225|HS00225|JQYYJNVW4Q|MacBook|MacBook Air (M2, 2022)||1:1 - Susan Wagner|Dec 10|
-060|||MacBook||||Dec 10|NOT IN MOSYLE
-543|SAS00543|FVFD50VJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 11|
-596|SAS00596|FVFHTGYLQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 11|
-593|SAS00593|FVFHTAH3Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - John Girshovich|Dec 11|John's MacBook
-PENDING|||MacBook|||||UNTAGGED PENDING
+337|SAS00337|F9GD7HSXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Sara Kate Pham|1:1 - Sara Kate Pham|Dec 10||Mosyle
+342|SAS00342|F9GD7KYPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Bradford Thomas|1:1 - Ethan Bradford Thomas|Dec 10||Mosyle
+457|SAS00457|F9GD7387MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+474|SAS00474|F9GD71AEMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adalynn Grace Meyer|1:1 - Adalynn Grace Meyer|Dec 10||Mosyle
+616|Sas00616|FFLHH0FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Joshua Xavier Krasinski|1:1 - Joshua Xavier Krasinski|Dec 10||Mosyle
+473|SAS00473|F9FD7Y0LMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Mary Kimberly Le|1:1 - Mary Kimberly Le|Dec 10||Mosyle
+478|Sas00478|F9GD7B3ZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emmanuel Urrutia-Vazquez|1:1 - Emmanuel Urrutia-Vazquez|Dec 10||Mosyle
+299|SAS00299|F9GD789HMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+462|Sas00462|F9GD7887MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+430|Sas00430|F9GD7L53MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Levi Steele Thomas|1:1 - Levi Steele Thomas|Dec 10||Mosyle
+470|SAS00470|F9GD7AQXMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+455|Sas00455|F9FD6019MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Tolani Zion Ola|1:1 - Tolani Zion Ola|Dec 10||Mosyle
+527|Sas00527|DMPD8CTMMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Stopchick|1:1 - Emily Stopchick|Dec 10||Mosyle
+312|||iPad 64GB||||Dec 10|NOT IN MOSYLE|
+298|SAS00298|F9GD7LWYMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+524|SAS00524|DMPD8EG0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+619|SAS00619|GWWYMPQ36K|iPad 64GB|iPad (9th generation) (Wifi)|Mazzara Marie Novak|1:1 - Mazzara Marie Novak|Dec 10||Mosyle
+429|SAS00429|F9GD7HT6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Adelyn Hoai Anh Pham|1:1 - Adelyn Hoai Anh Pham|Dec 10||Mosyle
+610|SAS00610|C6WXKHQMHQ|iPad 64GB|iPad (9th generation) (Wifi)|Claire K George|1:1 - Claire K George|Dec 10||Mosyle
+333|Sas00333|F9GD78M6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Griffin Evans|1:1 - Griffin Evans|Dec 10||Mosyle
+463|SAS00463|F9GD78ZQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+291|SAS00291|F9GD7HVUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Campus Ministry|Dec 10||Mosyle
+290|SAS00290|F9GD7ARUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+292|SAS00292|F9GD7B2QMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 10||Mosyle
+422|Sas00422|F9FD7U5BMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+423|Sas00423|F9GD7APSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+339|Sas00339|F9GD7LL9MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Matthew Thomas Raniszewski|1:1 - Matthew Thomas Raniszewski|Dec 10||Mosyle
+340|SAS00340|F9FD3021MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+336|SAS00336|F9GD7LXZMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+328|SAS00328|F9GD72TVMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+626|SAS00626|F2QRJJ74H7|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10||Mosyle
+635|SAS00635|FC7C7HGX1P|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10||Mosyle
+622|Sas00622|CLGJHQ9WYP|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10||Mosyle
+627|SAS00627|LQY7JN616Q|iPad 64GB|iPad (9th generation) (Wifi)|Ben Dresbach|1:1 - Ben Dresbach|Dec 10||Mosyle
+316|SAS00316|F9GD72JTMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+605|SAS00605|GQKYTWJ7WH|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 10||Mosyle
+633|SAS00633|HM436M6W35|iPad 64GB|iPad (9th generation) (Wifi)|Connor William Torres Kortum|1:1 - Connor William Torres Kortum|Dec 10||Mosyle
+444|Sad00444|F9GD7LVWMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Claire Mckenzie Wieland|1:1 - Claire Mckenzie Wieland|Dec 10||Mosyle
+306|SAS00306|F9GD7HBHMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+307|SAS00307|F9GD7LUUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Austin Nguyen|1:1 - Austin Nguyen|Dec 10||Mosyle
+297|SAS00297|F9GD7309MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Digital Art iPad|Dec 10||Mosyle
+326|||iPad 64GB||||Dec 10|AMBIGUOUS: Mosyle has SAS00326 serial GG7YL1KPJF8J (Sharon Ruble iPad, Limbo); SAS00326 serial F9GD77P5MF3M (Grace Cruz iPad, 1:1) - check serial on device|
+467|Sas00467|F9GD71NUMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Marguerite Oliny Kochilla|1:1 - Marguerite Oliny Kochilla|Dec 10||Mosyle
+412|SAS00412|F9GD73H2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+475|||iPad 64GB||||Dec 10|NOT IN MOSYLE|
+309|SAS00309|F9GD738CMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+305|Sas00305|F9GD7LV0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Elliott Williams Dever|1:1 - Elliott Williams Dever|Dec 10||Mosyle
+302|SAS00302|F9GD72KNMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+320|||iPad 64GB||||Dec 11|AMBIGUOUS: Mosyle has Sas005320 serial GNFY0PWQNP (Zachary Key iPad, 1:1); Sas00320 serial F9GD7HRDMF3M (Limbo) - check serial on device|
+325|Sas00325|F9GD7H15MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+343|SAS00343|F9FD7XM7MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+560|sas00560|FFLFC15FMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Not in ASM
+240|Sas00240|GG7YL44JJF8J|iPad 64GB|iPad (6th generation)||Limbo|Dec 11||Mosyle
+323|SAS00323|F9GD7LFQMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+458|Sas00458|F9GD7H9JMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Anne Prodromides|1:1 - Emily Anne Prodromides|Dec 11||Mosyle
+548|SAS00548|F9GCT9P2MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Andrew Wayne Satterwhite|1:1 - Andrew Wayne Satterwhite|Dec 11||Mosyle
+609|||iPad 64GB||||Dec 11|NOT IN MOSYLE|
+451|SAS00451|F9GD7B3YMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Olivia Nora Wells|1:1 - Olivia Nora Wells|Dec 11||Mosyle
+411|Sas00411|F9GD72FSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+311|SAS00311|F9GD72T1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Jane Kochilla|1:1 - Victoria Jane Kochilla|Dec 11||Mosyle
+301|SAS00301|F9GD72SPMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+324|SAS00324|F9GD7KX6MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+425|SAS00425|F9GD7LHDMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)|Savannah Jean Weaver|1:1 - Savannah Jean Weaver|Dec 11||Mosyle
+582|SAS00582|FFLGW2P1MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+293|SAS00293|F9GD72K5MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+602|SAS00602|K2N0XP0WGK|iPad 64GB|iPad (9th generation) (Wifi)||Limbo|Dec 11||Mosyle
+472|SAS00472|F9GD7AN0MF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+096|SAS00096|DMQPJW06FK10|iPad 64GB|iPad Air||Limbo|Dec 11||Mosyle
+310|SAS00310|F9GD7ACSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+196|||iPad 64GB||||Dec 11|NOT IN MOSYLE|
+092|||iPad 64GB||||Dec 11|NOT IN MOSYLE|
+402|SAS00402|F9GD7LQSMF3M|iPad 64GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+PENDING|||iPad 64GB|||||UNTAGGED PENDING|
+549|SAS00549|F6MDJB22Q1GH|iPad 128GB|iPad (8th generation) (Wifi)||Limbo|Dec 10||Mosyle
+534|Sas00534|F9FD51VQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Ethan Morello Hunter|1:1 - Ethan Morello Hunter|Dec 10||Mosyle
+529|SAS00529|DMPD8TLRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+373|Sas00373|F9FD526CMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+519|Sas00519|F9FD520YMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+436|Sas00436|F9FD51K5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+364|Sas00364|F9FD52F8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+396|Sas396|F9FD52AEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+579|SAS00579|FFLG40ABMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Elizabeth Anne Pham|1:1 - Elizabeth Anne Pham|Dec 10||Mosyle
+410|SAS00410|F9FD528PMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Rachael Kathryn Dresbach|1:1 - Rachael Kathryn Dresbach|Dec 10||Mosyle
+503|SAS00503|F9FD522QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Alison Marie Barney|1:1 - Alison Marie Barney|Dec 10||Mosyle
+383|||iPad 128GB||||Dec 10|NOT IN MOSYLE|
+493|SAS00493|F9FD51N4MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Garrett Landon Rodriguez|1:1 - Garrett Landon Rodriguez|Dec 10||Mosyle
+486|SAS00486|F9FD52EKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Kayla Mary Ross|1:1 - Kayla Mary Ross|Dec 10||Mosyle
+495|SAS00495|F9FD51SYMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Landon Voss Thomas|1:1 - Landon Voss Thomas|Dec 10||Mosyle
+355|Sas00355|F9FD52JKMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)|Abigail Cardona|1:1 - Abigail Cardona|Dec 10||Mosyle
+505|Sas00505|F9FD511SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Nicolas Galante Martin|1:1 - Nicolas Galante Martin|Dec 10||Mosyle
+557|SAS00557|FFLFD0B8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Emily Rose Algerio|1:1 - Emily Rose Algerio|Dec 10||Mosyle
+488|||iPad 128GB||||Dec 10|NOT IN MOSYLE|
+407|||iPad 128GB||||Dec 10|NOT IN MOSYLE|
+506|SAS00506|F9FD52ESMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+500|SAS00500|F9FD51NPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+404|SAS00404|F9FD52F9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+437|SAS00437|F9FD529QMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+561|Sas00561|FFLDT0JSMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Christopher Tran|1:1 - Christopher Tran|Dec 10||Mosyle
+406|SAS00406|F9FD52GRMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+435|Sas00435|F9FD52FTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+440|Sas00440|F9FD51YTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Luke Francis Thomas|1:1 - Luke Francis Thomas|Dec 10||Mosyle
+395|SAS00395|F9FD50YLMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+517|Sas00517|F9FD521AMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Reagan Rose Novak|1:1 - Reagan Rose Novak|Dec 10||Mosyle
+553|SAS00553|F6MDJB8RQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|Melody Perrini|1:1 - Melody Perrini|Dec 10||Mosyle
+368|SAS00368|F9FD520DMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 10||Mosyle
+511|SAS00511|F9FD52DQMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Julia Kathleen Zimmerman|1:1 - Julia Kathleen Zimmerman|Dec 10||Mosyle
+533|Sas00533|DMPD8D61MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Shared - Lower School EVA iPads|Dec 11||Mosyle
+547|Sas00547|F9FD52AHMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+379|SAS00379|F9FD51WUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+510|SAS00510|F9FD52E8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+371|SAS00371|F9FD51S8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+496|||iPad 128GB||||Dec 11|NOT IN MOSYLE|
+518|SAS00518|F9FD51G8MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+417|SAS00417|F9FD51ASMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+487|SAS00487|F9FD51B3MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Lukas Philip Lenertz|1:1 - Lukas Philip Lenertz|Dec 11||Mosyle
+573|SAS00573|F9FG705YQ1GH|iPad 128GB|iPad (8th generation) (Wifi)|James Edward Pinzker|1:1 - James Edward Pinzker|Dec 11||Mosyle
+562|SAS00562|FFLDV034MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Not in ASM
+485|48500485|F9FD51HTMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen|Not in ASM
+572|SAS00572|F9FG70EAQ1GH|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+513|SAS00513|F9FD51AUMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Samantha Lynn Rhode|1:1 - Samantha Lynn Rhode|Dec 11||Mosyle
+501|Sas00501|F9FD50SEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+611|Sas00611|FFLHL070MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Victoria Luna Keppel|1:1 - Victoria Luna Keppel|Dec 11||Mosyle
+382|SAS00382|F9FD51CPMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Caleb Thorne Satterwhite|1:1 - Caleb Thorne Satterwhite|Dec 11||Mosyle
+399|Sas00399|F9FD51X7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+504|SAS00504|F9FD51HWMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+614|Sas00614|FFLJG00RMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+390|SAS00390|F9FD50R5MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+434|SAS00434|F9FD50H7MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiFi)|Claude Hutton Royce Johnson Fraser|1:1 - Hutton Royce Johnson Fraser|Dec 11||Mosyle
+584|SAS00584|FFLGQ04VMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+583|SAS00583|FFKH2051MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+347|SAS00347|F9FD52HNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+366|SAS00366|F9FD529SMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11|cracked screen|Mosyle
+491|Sas00491|F9FD5286MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+392|SAS00392|F9FD50JEMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+372|SAS00372|F9FD52D9MF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+374|SAS00374|F9FD51UNMF3R|iPad 128GB|iPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiPad 7th Gen 10.2-inch (WiFi)||Limbo|Dec 11||Mosyle
+PENDING|||iPad 128GB|||||UNTAGGED PENDING|
+508|HS00508|FVFHTFXQQ6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Joseph K George|Dec 10||Mosyle
+541|Sas00541|FVFD52SJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+201|HS00201|C02G104MQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10||Mosyle
+590|SAS00590|FVFHTDJRQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10||Mosyle
+537|SAS00537|FVFD50W0Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10||Mosyle
+567|sas00567|FVFDK1N3Q0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10||Mosyle
+501|HS00501|FVFHTB3DQ6L3|MacBook|MacBook Air (M1, 2020)||Shared - HS-MS English MacBooks|Dec 10||Mosyle
+283|SAS00283|FVFD575UMNHY|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+158|HS00158|FVFD52NSQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+139|HS00139|C02G5246Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - Lawson Everett Luke|Dec 10||Mosyle
+520|HS00520|FVFHTGZQQ6L3|MacBook|MacBook Air (M1, 2020)||Limbo|Dec 10||Mosyle
+578|SAS00578|FVFDK1N2Q0WM|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+179|HS00179|C02G5141Q6L3|MacBook|MacBook Air (M1, 2020)||Shared - Spare MacBooks|Dec 10||Mosyle
+595|sas00595|FVFHTEPBQ6L3|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+026|HS00026|C02G52L5Q6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 10||Mosyle
+199|HS00199|C02G35CJQ6L3|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10||Mosyle
+546|||MacBook||||Dec 10|AMBIGUOUS: Sas00546 serial FVFD52QSQ0WM (Sue DiTommaso MacBook Air, Limbo); HS00546 serial F99Y2DR2LV (Limbo) - check serial on device|
+523|HS00523|FVFD52YPQ0WM|MacBook|MacBook Air (2020)||Shared - HS-MS English MacBooks|Dec 10||Mosyle
+636|||MacBook||||Dec 10|NOT IN MOSYLE|
+521|HS00521|M2QGG3X097|MacBook|MacBook Air (M2, 2022)||1:1 - Landen Dale Roberts|Dec 10||Mosyle
+528|HS00528|GKQYC7VMQ7|MacBook|MacBook Air (M2, 2022)||1:1 - Piper Ann Nobles|Dec 10||Mosyle
+526|HS00526|L7J76R0919|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10||Mosyle
+267|||MacBook||||Dec 10|NOT IN MOSYLE|
+212|HS00212|C2QR0702FD|MacBook|MacBook Air (M2, 2022)||Limbo|Dec 10||Mosyle
+253|HS00253|MDVX69CVYK|MacBook|MacBook Air (2022)||Limbo|Dec 10||Not in ASM
+210|hs00210|CPXMWT34HH|MacBook|MacBook Air (M2, 2022)||1:1 - Matthew John Sobota|Dec 10||Mosyle
+069|HS00069|C02Q31LPG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10||Not in ASM
+068|||MacBook||||Dec 10|NOT IN MOSYLE|
+229|SAS00229|C02SK3SQH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10||Not in ASM
+112|HS00112|C02Q4PEUG940|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Shared - Spare MacBooks|Dec 10||Not in ASM
+072|HS00072|C2VN63F3G085|MacBook|MacBook Air (13-inch, Mid 2013)||1:1 - SPN Spare MacBook 5|Dec 10||Mosyle
+031|HS00031|C1MS2X6TH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||1:1 - Shane Alden Hylton|Dec 10||Mosyle
+587|||MacBook||||Dec 10|NOT IN MOSYLE|
+084|HS00084|C02W8K43J1WK|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10||Mosyle
+260|||MacBook||||Dec 10|NOT IN MOSYLE|
+048|HS00048|C1MS2X5XH3QD|MacBook|MacBook Air (13-inch, Early 2015 & 2017)||Limbo|Dec 10||Not in ASM
+119|HS00119|FVFYWQFYJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+025|HS00025|C02TX7XRJ1WK|MacBook|MacBook Air (2020)||Limbo|Dec 10||Mosyle
+118|||MacBook||||Dec 10|NOT IN MOSYLE|
+225|HS00225|JQYYJNVW4Q|MacBook|MacBook Air (M2, 2022)||1:1 - Susan Wagner|Dec 10||Mosyle
+060|||MacBook||||Dec 10|NOT IN MOSYLE|
+543|SAS00543|FVFD50VJQ0WM|MacBook|MacBook Air (2020)||Limbo|Dec 11||Mosyle
+596|SAS00596|FVFHTGYLQ6L3|iPad 64GB|MacBook Air (M1, 2020)||Limbo|Dec 11||Mosyle
+593|SAS00593|FVFHTAH3Q6L3|MacBook|MacBook Air (M1, 2020)||1:1 - John Girshovich|Dec 11|John's MacBook|Mosyle
+PENDING|||MacBook|||||UNTAGGED PENDING|
 SEED-END
 </script>
 
 <script>
 "use strict";
 /* ================================================================
-   IT Room Inventory v0.1 (starter)
+   IT Room Inventory v0.2 (starter)
    Structure for future phases:
    - DATA layer: seed (above) -> normalize -> in-memory array ->
      localStorage on this device. A future Sheet backend only has
@@ -512,7 +531,7 @@ SEED-END
    - Future tabs (Boxes, Movement log, Reconcile) plug into the
      same tab switcher and read the same `devices` array.
    ================================================================ */
-var SEED_VERSION = 1;
+var SEED_VERSION = 2;
 var STORAGE_KEY = "it-room-inventory-v0.1";
 var STATUSES = ["On shelf","Spare","Boxed","Assigned","Broken","Missing","Limbo","Needs check"];
 var TYPES = ["iPad 64GB","iPad 128GB","MacBook"];
@@ -543,7 +562,7 @@ function flagCategory(flag){
 }
 function normalizeRow(p, idx){
   var tag=p[0]||"", fullTag=p[1]||"", serial=p[2]||"", type=p[3]||"", model=p[4]||"",
-      assignedUser=p[5]||"", assignment=p[6]||"", counted=p[7]||"", flag=p[8]||"";
+      assignedUser=p[5]||"", assignment=p[6]||"", counted=p[7]||"", flag=p[8]||"", asm=p[9]||"";
   /* Rows where the type column actually holds a model string (transcription slips):
      shift the remaining fields back into place. */
   var typeLooksLikeModel = /(10\.2-inch|generation|MacBook Air|iMac)/.test(type) && TYPES.indexOf(type) === -1;
@@ -571,7 +590,7 @@ function normalizeRow(p, idx){
   return {
     id: "seed-" + idx,
     tag: tag, fullTag: fullTag, serial: serial, type: type, model: model,
-    assignedUser: assignedUser, assignment: assignment,
+    assignedUser: assignedUser, assignment: assignment, asm: asm,
     status: cat ? "Needs check" : "On shelf",
     location: "IT room shelf",
     condition: cat === "Cracked screen" ? "Cracked screen" : "Good",
@@ -616,7 +635,8 @@ function counts(){
   var c = { total: devices.length, byType:{}, byStatus:{}, byModel:{},
             assign11:0, shared:0, limbo:0, other:0,
             flagged:0, notInMosyle:0, ambiguous:0, untagged:0, cracked:0,
-            assigned:0, unassigned:0, value:0 };
+            assigned:0, unassigned:0, value:0,
+            asmMosyle:0, asmStacs:0, asmMissing:0, asmUnknown:0 };
   devices.forEach(function(d){
     c.byType[d.type] = (c.byType[d.type]||0)+1;
     c.byStatus[d.status] = (c.byStatus[d.status]||0)+1;
@@ -634,6 +654,10 @@ function counts(){
     }
     if (d.condition === "Cracked screen") c.cracked++;
     if (isAssigned(d)) c.assigned++; else c.unassigned++;
+    if (d.asm === "Mosyle") c.asmMosyle++;
+    else if (d.asm === "STACS") c.asmStacs++;
+    else if (d.asm === "Not in ASM") c.asmMissing++;
+    else c.asmUnknown++;
     c.value += Number(d.value) || 0;
   });
   return c;
@@ -658,6 +682,8 @@ function renderDashboard(){
     { big: c.byType["MacBook"]||0, label: "MacBooks" },
     { big: c.limbo, label: "in Limbo in Mosyle (no current user)", cls:"" },
     { big: c.assigned, label: "Mosyle says assigned to a person — but on our shelf" },
+    { big: c.asmMosyle + c.asmStacs, label: "shelf devices in Apple School Manager" },
+    { big: c.asmMissing, label: "shelf devices not in Apple School Manager", cls:"alert" },
     { big: flagList().length, label: "open items under Flagged (incl. cracked screens)", cls:"alert" },
     { big: c.cracked, label: "cracked screens", cls:"warncard" },
     { big: "$" + c.value.toLocaleString(), label: "estimated total value (fill in per device)" }
@@ -673,6 +699,10 @@ function renderDashboard(){
   if (c.other) assignEntries.push(["No Mosyle match / not recorded", c.other]);
   barRows($("barsAssign"), assignEntries, Math.max.apply(null, assignEntries.map(function(e){return e[1];}).concat([1])), "purple");
   $("assignNote").innerHTML = "Of the <strong>" + c.total + "</strong> devices counted on the shelves, Mosyle still shows <strong>" + c.assigned + "</strong> assigned to a named person — those records need updating, since the devices are here. The other <strong>" + c.unassigned + "</strong> are in Limbo, shared pools, or unmatched. Devices out in classrooms are not in this app yet.";
+  var asmEntries = [["In ASM — Mosyle", c.asmMosyle], ["In ASM — STACS", c.asmStacs],
+                    ["Not in ASM", c.asmMissing], ["Unknown — no serial yet", c.asmUnknown]];
+  barRows($("barsAsm"), asmEntries, Math.max.apply(null, asmEntries.map(function(e){return e[1];}).concat([1])), "teal");
+  $("asmNote").innerHTML = "Matched December 15, 2026. School-wide, Apple School Manager holds <strong>663</strong> devices (475 Mosyle + 188 old STACS service); <strong>232</strong> are in ASM but not in Mosyle — including 85 retired iPad minis — and <strong>38</strong> are in Mosyle but not in ASM. Those school-wide cleanup lists live with the inventory project files; this panel covers shelf devices only.";
   var modelEntries = Object.keys(c.byModel).map(function(m){ return [m, c.byModel[m]]; }).sort(function(a,b){ return b[1]-a[1]; });
   barRows($("barsModel"), modelEntries, modelEntries.length ? modelEntries[0][1] : 1, "");
 }
@@ -680,12 +710,13 @@ function renderDashboard(){
 /* ---------- Rendering: devices ---------- */
 function deviceMatches(d){
   var q = $("searchBox").value.trim().toLowerCase();
-  var t = $("filterType").value, s = $("filterStatus").value, f = $("filterFlagged").checked;
+  var t = $("filterType").value, s = $("filterStatus").value, f = $("filterFlagged").checked, am = $("filterAsm").value;
   if (t && d.type !== t) return false;
   if (s && d.status !== s) return false;
-  if (f && !isFlagged(d) && d.condition !== "Cracked screen") return false;
+  if (am === "unknown" ? !!d.asm : (am && d.asm !== am)) return false;
+  if (f && !isFlagged(d) && d.condition !== "Cracked screen" && d.asm !== "Not in ASM") return false;
   if (!q) return true;
-  var hay = [d.tag, d.fullTag, d.serial, d.type, d.model, d.assignedUser, d.assignment, d.location, d.notes].join(" ").toLowerCase();
+  var hay = [d.tag, d.fullTag, d.serial, d.type, d.model, d.assignedUser, d.assignment, d.asm, d.location, d.notes].join(" ").toLowerCase();
   return hay.indexOf(q) > -1;
 }
 function assignChip(d){
@@ -693,6 +724,12 @@ function assignChip(d){
   if (a === "Limbo") return '<span class="chip limbo">Limbo</span>';
   if (a.indexOf("Shared") === 0) return '<span class="chip">Shared</span>';
   if (a.indexOf("1:1") === 0) return '<span class="chip assigned">1:1</span>';
+  return "";
+}
+function asmChip(d){
+  if (d.asm === "Mosyle") return '<span class="chip">ASM: Mosyle</span>';
+  if (d.asm === "STACS") return '<span class="chip limbo">ASM: STACS</span>';
+  if (d.asm === "Not in ASM") return '<span class="chip flag">Not in ASM</span>';
   return "";
 }
 function renderDevices(){
@@ -703,7 +740,7 @@ function renderDevices(){
     var title = d.fullTag ? d.fullTag : (d.tag === "PENDING" ? "No asset tag yet" : "Tag " + d.tag);
     var sub = [d.type, d.model].filter(Boolean).join(" · ");
     var who = d.assignedUser ? "Assigned: " + d.assignedUser : (d.assignment || "");
-    var chips = assignChip(d) +
+    var chips = assignChip(d) + asmChip(d) +
       '<span class="chip status">' + esc(d.status) + '</span>' +
       (d.condition === "Cracked screen" ? '<span class="chip cracked">Cracked screen</span>' : "") +
       (d.flag ? '<span class="chip flag">' + esc(d.flag) + '</span>' : "");
@@ -721,12 +758,13 @@ function renderDevices(){
 
 /* ---------- Rendering: flagged ---------- */
 function flagList(){
-  return devices.filter(function(d){ return isFlagged(d) || d.condition === "Cracked screen"; });
+  return devices.filter(function(d){ return isFlagged(d) || d.condition === "Cracked screen" || d.asm === "Not in ASM"; });
 }
 function flagReason(d){
   if (d.flag === "Not in Mosyle") return "Counted on the shelf, but this tag has no record in the Mosyle exports. Check the tag was read correctly, then look the device up in Mosyle by its serial number once it has one.";
   if (d.flag === "Ambiguous tag") return "Mosyle uses this tag on two different devices. Read the serial number on the device itself to settle which one this is, then fill in the serial and clear the flag.";
   if (d.flag === "Untagged") return "A device with no asset tag, found during the count. Give it the next free tag, record the serial, and clear this flag.";
+  if (d.asm === "Not in ASM" && !d.flag) return "On the shelf with a Mosyle record, but this serial number is not in Apple School Manager (checked December 15, 2026). Confirm the serial on the device, then decide: add it to ASM, or retire it if it is done.";
   if (d.condition === "Cracked screen") return "Cracked screen noted during the shelf count. Decide: repair, keep as a spare with the crack recorded, or retire.";
   return d.flagDetail || "";
 }
@@ -735,11 +773,14 @@ function renderFlagged(){
     { key:"Not in Mosyle", title:"Not in Mosyle", cls:"" },
     { key:"Ambiguous tag", title:"Ambiguous — tag used twice in Mosyle", cls:"" },
     { key:"Untagged", title:"No asset tag yet", cls:"" },
+    { key:"Not in ASM", title:"Not in Apple School Manager", cls:"" },
     { key:"Cracked screen", title:"Cracked screens", cls:"amber" }
   ];
   $("flagGroups").innerHTML = groups.map(function(g){
     var items = devices.filter(function(d){
-      return g.key === "Cracked screen" ? d.condition === "Cracked screen" : d.flag === g.key;
+      if (g.key === "Cracked screen") return d.condition === "Cracked screen";
+      if (g.key === "Not in ASM") return d.asm === "Not in ASM";
+      return d.flag === g.key;
     });
     if (!items.length) return "";
     return '<div class="flag-group"><h3>' + esc(g.title) + ' — ' + items.length + '</h3>' +
@@ -751,7 +792,7 @@ function renderFlagged(){
           (d.notes ? '<span class="note" style="display:block">' + esc(d.notes) + '</span>' : "") +
           '</button>';
       }).join("") + '</div>';
-  }).join("") || '<p class="prose">Nothing is flagged right now. Every counted device has a settled Mosyle match.</p>';
+  }).join("") || '<p class="prose">Nothing is flagged right now. Every counted device has a settled Mosyle and ASM match.</p>';
   Array.prototype.forEach.call(document.querySelectorAll(".flag-item"), function(el){
     el.addEventListener("click", function(){ openEditor(el.getAttribute("data-id")); });
   });
@@ -771,6 +812,7 @@ function openEditor(id){
   $("f-model").value = d ? d.model : "";
   $("f-assignedUser").value = d ? d.assignedUser : "";
   $("f-assignment").value = d ? d.assignment : "";
+  $("f-asm").value = d ? (d.asm || "") : "";
   $("f-status").value = d ? d.status : "On shelf";
   $("f-condition").value = d ? d.condition : "Good";
   $("f-location").value = d ? d.location : "IT room shelf";
@@ -794,6 +836,7 @@ $("btnSave").addEventListener("click", function(){
     model: $("f-model").value.trim(),
     assignedUser: $("f-assignedUser").value.trim(),
     assignment: $("f-assignment").value.trim(),
+    asm: $("f-asm").value,
     status: $("f-status").value,
     condition: $("f-condition").value,
     location: $("f-location").value.trim(),
@@ -848,7 +891,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
 });
 
 /* ---------- Filters ---------- */
-["searchBox","filterType","filterStatus"].forEach(function(id){
+["searchBox","filterType","filterStatus","filterAsm"].forEach(function(id){
   $(id).addEventListener("input", renderDevices);
   $(id).addEventListener("change", renderDevices);
 });
@@ -859,7 +902,7 @@ $("filterFlagged").addEventListener("change", renderDevices);
 })();
 
 /* ---------- Export / Import / Reset / Print ---------- */
-var CSV_COLS = ["tag","fullTag","serial","type","model","assignedUser","assignment","status","location","condition","value","counted","flag","flagDetail","notes"];
+var CSV_COLS = ["tag","fullTag","serial","type","model","assignedUser","assignment","asm","status","location","condition","value","counted","flag","flagDetail","notes"];
 function csvEscape(v){
   v = String(v == null ? "" : v);
   return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
@@ -912,7 +955,7 @@ $("importFile").addEventListener("change", function(){
         var rows = parseCSV(text);
         var head = rows[0].map(function(h){ return h.trim(); });
         imported = rows.slice(1).map(function(r, i){
-          var d = { id: "import-" + i, status:"On shelf", location:"IT room shelf", condition:"Good", value:0, flag:"", flagDetail:"", notes:"" };
+          var d = { id: "import-" + i, status:"On shelf", location:"IT room shelf", condition:"Good", value:0, flag:"", flagDetail:"", notes:"", asm:"" };
           head.forEach(function(h, j){
             if (h === "flag"){ d.flagDetail = r[j] || ""; d.flag = flagCategory(d.flagDetail); }
             else if (h === "value") d.value = Number(r[j]) || 0;
